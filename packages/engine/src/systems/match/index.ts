@@ -722,6 +722,29 @@ export {
   type PlanOption,
   type StipulationOption,
 } from './options/queries';
+// Stipulation formulas and finish rules (MTCH7-03). Design: docs/design/match-options.md.
+export { STIPULATIONS_TUNABLE_CATEGORY, optionTunables } from './options/tunables';
+export { finishRulesOf, type StipulationFinishLimits } from './options/finishRules';
+export {
+  STIPULATION_EFFECT_DOC_REF,
+  isMissingExpectedNotes,
+  stipulationEffect,
+  type StipulationEffectEntry,
+  type StipulationEffectInputs,
+  type StipulationEffectTarget,
+} from './formulas/stipulationEffect';
+export {
+  STYLE_FIT_DOC_REF,
+  styleFit,
+  type StyleFitInputs,
+  type StyleFitWorker,
+} from './formulas/styleFit';
+export {
+  TRAIT_REACTION_DOC_REF,
+  traitReaction,
+  type TraitReactionInputs,
+  type TraitReactionWorker,
+} from './formulas/traitReaction';
 
 // Momentum from a match result and a worker's earlier matches (MTCH3-02). Design:
 // docs/design/match-aftermath.md#momentum-gain and #prior-matches.

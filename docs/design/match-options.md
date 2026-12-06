@@ -124,3 +124,44 @@ Each option carries `key`, `name`, `summary`, `tags`, `chips` and `excludes`. No
 A game started before match options existed has none of the three catalogs: the result says `available: false` with empty lists, and the lab panel says "This save was started before match options existed. Start a new game to use them."
 
 `limits` holds the most stipulations and notes one match may carry. Until the MTCH7 tunables own them, they are the constants in `options/queries.ts` (`OPTION_LIMITS`).
+
+## Stipulation effect
+
+`stipulationEffect` (`formulas/stipulationEffect.ts`) takes the work rate or the crowd before stipulations and returns it after them. For each stipulation, in segment order:
+
+```
+share           = first stipulation ? 1 : match.stipulation.secondaryShare
+effectiveFactor = 1 + (factor − 1) × match.stipulation.effectScale × promotion fit × share
+value           = value × effectiveFactor + add × match.stipulation.effectScale × share
+```
+
+`factor` and `add` are the stipulation's catalog numbers for the part being moved. The promotion fit is its `promotionStyleFit` for the show's promotion style, 1 when left out. It scales the distance from neutral, so a fit below 1 weakens an effect and never flips it.
+
+The crowd also loses points, whatever the effect scale:
+
+- `match.stipulation.missingNotePenalty` for each stipulation that expects production notes and has none of them ("Ladder match with no major spot or stunt");
+- `match.stipulation.belowPushPenalty` per worker below the card position a stipulation expects ("Elimination Cage expects bigger names: 2 workers below upper card").
+
+Nothing is clamped here; the work rate and crowd stages do that.
+
+## Style fit
+
+`styleFit` (`formulas/styleFit.ts`) gives the work rate one stipulation's favoured styles add:
+
+```
+delta = match.stipulation.effectScale × share × (favoured workers × match.stipulation.styleFitBonus) / workers
+```
+
+`workers` is everyone in the match. Styles only ever add a bonus: a disfavoured style counts the same as a neutral one, and the trace says the worker "gets no style bonus here". There is no style penalty tunable.
+
+## Trait reactions
+
+`traitReaction` (`formulas/traitReaction.ts`) gives the work rate that loving or refusing something about a match adds or costs:
+
+```
+delta = (loves × match.traitReaction.loves − refuses × match.traitReaction.refuses) / competitors
+```
+
+Each reacting worker has a line of their own ("<name> refuses hardcore −6"). The result is already averaged over the competitors, so it belongs to the match's work rate and must not also run per worker. It reads public traits only and never changes morale. Match plans use the same formula (MTCH7-05).
+
+The three formulas are not yet part of the rating: registering them as rating modifiers is the rest of MTCH7-03.

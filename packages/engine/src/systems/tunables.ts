@@ -51,6 +51,7 @@ import { broadcastTunables } from './broadcast/tunables';
 import { calendarEditorTunables } from './calendar/editor/tunables';
 import { draftTunables } from './draft/tunables';
 import { tradeTunables } from './trades/tunables';
+import { optionTunables } from './match/options/tunables';
 
 export const ALL_TUNABLES = mergeTunables(
   simTunables,
@@ -87,6 +88,7 @@ export const ALL_TUNABLES = mergeTunables(
   calendarEditorTunables,
   draftTunables,
   tradeTunables,
+  optionTunables,
 );
 
 /** Every tunable key the engine knows. */
