@@ -195,7 +195,7 @@ export const networkCoverageSchema = z
   .refine(
     (coverage) =>
       coverage.continentKeys.length + coverage.countryKeys.length + coverage.regionKeys.length > 0,
-    { message: 'A network must cover at least one continent, country or region' },
+    { error: 'A network must cover at least one continent, country or region' },
   );
 
 export const networkRecord = defineRecordKind(

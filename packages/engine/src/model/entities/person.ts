@@ -244,7 +244,7 @@ export const InjurySchema = z
     canWorkAngles: z.boolean(),
   })
   .refine((injury) => !isBefore(injury.expectedReturn, injury.since), {
-    message: 'expectedReturn must not be before since',
+    error: 'expectedReturn must not be before since',
     path: ['expectedReturn'],
   });
 export type Injury = z.infer<typeof InjurySchema>;
@@ -353,7 +353,7 @@ export const PersonSchema = z
     roles: z
       .array(PersonRoleSchema)
       .min(1)
-      .refine((roles) => !hasDuplicates(roles), { message: 'Roles must be unique' }),
+      .refine((roles) => !hasDuplicates(roles), { error: 'Roles must be unique' }),
     status: PersonStatusSchema,
     career: CareerSchema,
     motivation: MotivationSchema,

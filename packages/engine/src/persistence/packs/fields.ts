@@ -15,7 +15,7 @@ import { isPackRef, keySchema, parseRef, refSchema } from './keys';
 
 /** An ISO `YYYY-MM-DD` date, years 1900-2999. Every date in every pack uses this schema. */
 export const isoDateSchema = z.custom<GameDate>(isGameDate, {
-  message: 'Expected an ISO date in the form YYYY-MM-DD (years 1900-2999)',
+  error: 'Expected an ISO date in the form YYYY-MM-DD (years 1900-2999)',
 });
 
 /** A 0-100 value such as interest, prestige or an attribute. Fractions are allowed. */

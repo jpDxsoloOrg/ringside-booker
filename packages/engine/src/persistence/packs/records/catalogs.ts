@@ -145,7 +145,7 @@ const descriptionSchema = z.string().min(1).max(CATALOG_DESCRIPTION_MAX_LENGTH);
 /** A default beat: a content key in the `beat.` namespace. MTCH5 checks that it resolves. */
 const defaultBeatKeySchema = zContentKey.refine(
   (key) => key.startsWith(`${BEAT_CONTENT_PREFIX}.`),
-  { message: `must be a beat content key starting with "${BEAT_CONTENT_PREFIX}."` },
+  { error: `must be a beat content key starting with "${BEAT_CONTENT_PREFIX}."` },
 );
 
 export const matchTypeRecord = defineRecordKind(

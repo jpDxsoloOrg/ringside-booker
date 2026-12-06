@@ -68,7 +68,7 @@ export const NEUTRAL_FACTOR_ADD: OptionFactorAdd = { factor: 1, add: 0 };
 
 const styleListSchema = z
   .array(RingStyleSchema)
-  .refine((styles) => !hasDuplicates(styles), { message: 'Each style may appear only once' });
+  .refine((styles) => !hasDuplicates(styles), { error: 'Each style may appear only once' });
 
 /**
  * Ring styles that suit an option. A favoured style earns a bonus; a disfavoured one is simply
@@ -197,5 +197,5 @@ export function refineStyleFit(
 export function uniqueKeys<Item extends z.ZodType<string>>(item: Item) {
   return z
     .array(item)
-    .refine((keys) => !hasDuplicates(keys), { message: 'Each key may appear only once' });
+    .refine((keys) => !hasDuplicates(keys), { error: 'Each key may appear only once' });
 }

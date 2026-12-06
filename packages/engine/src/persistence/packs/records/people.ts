@@ -95,7 +95,7 @@ export const personRecord = defineRecordKind(
     roles: z
       .array(PersonRoleSchema)
       .min(1)
-      .refine((roles) => !hasDuplicates(roles), { message: 'Roles must be unique' }),
+      .refine((roles) => !hasDuplicates(roles), { error: 'Roles must be unique' }),
     /** Left out = `active`. */
     status: PersonStatusSchema.optional(),
     /** Left out = can neither own nor book. */
