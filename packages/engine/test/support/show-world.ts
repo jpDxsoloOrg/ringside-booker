@@ -170,6 +170,9 @@ export function makeMatch(serial: number, overrides: Partial<MatchSegment> = {})
     match: {
       matchTypeKey: key('match.singles'),
       stipulationKeys: [],
+      noteKeys: [],
+      spotPersonIds: [],
+      planKey: null,
       titleIds: [],
       finishKey: null,
     },

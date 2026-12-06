@@ -20,6 +20,7 @@ import type { SegmentKind } from '../../../model/entities/segment';
 import type { MatchResolution } from '../finishes/resolution';
 import type { PerformanceAxis } from '../formulas/workerPerformance';
 import type { AngleRatingDetail } from '../angles/rateAngle';
+import type { SegmentOptionsInput } from '../options/segmentOptions';
 import type { DurationClass, SlotPosition, SlotRole } from '../slots';
 
 export type { SegmentKind } from '../../../model/entities/segment';
@@ -63,6 +64,11 @@ export interface SegmentRatingInput {
    * no finish effect.
    */
   readonly resolution?: MatchResolution | null;
+  /**
+   * MTCH7-02: the match's stipulations, production notes, spot workers and plan, in the shape
+   * `segment.match` stores them. Left out: none. MTCH7 modifiers read it through `segmentOptionsOf`.
+   */
+  readonly options?: SegmentOptionsInput;
   /**
    * A talking segment's beats and what the beat rater (MTCH5-03) reads with them. Left out, the
    * angle type's default beat with every speaker, split into groups by side.

@@ -157,6 +157,9 @@ describe('the segment schema', () => {
       match: {
         matchTypeKey: parseContentKey('match.singles'),
         stipulationKeys: [],
+        noteKeys: [],
+        spotPersonIds: [],
+        planKey: null,
         titleIds: [],
         finishKey: null,
         resultPlan: 'auto',
@@ -186,6 +189,9 @@ describe('the segment schema', () => {
       match: {
         matchTypeKey: parseContentKey('match.singles'),
         stipulationKeys: [],
+        noteKeys: [],
+        spotPersonIds: [],
+        planKey: null,
         titleIds: [],
         finishKey: null,
         resultPlan: 'random',
