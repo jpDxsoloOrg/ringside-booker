@@ -25,12 +25,9 @@ import { hasDuplicates, zName } from './entities/entity-refinements';
 import { zContentKey } from './primitives';
 import type { WorldView } from './world';
 import { BEAT_STATS } from '../systems/match/angles/beatStats';
-import { NoteCatalogSchema, type NoteEntry } from '../systems/match/catalog/notes';
-import { PlanCatalogSchema, type PlanEntry } from '../systems/match/catalog/plans';
-import {
-  StipulationCatalogSchema,
-  type StipulationEntry,
-} from '../systems/match/catalog/stipulations';
+import { NoteCatalogSchema, type NoteEntry } from './option-catalogs/notes';
+import { PlanCatalogSchema, type PlanEntry } from './option-catalogs/plans';
+import { StipulationCatalogSchema, type StipulationEntry } from './option-catalogs/stipulations';
 
 // ---------------------------------------------------------------------------------------------
 // Limits shared with the pack record schemas

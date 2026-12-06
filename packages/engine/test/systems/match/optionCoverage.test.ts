@@ -3,10 +3,7 @@
 // every effect. (MTCH7-05 adds the second half: every field changes a traced result.)
 // Design: docs/design/match-options.md
 import { describe, expect, it } from 'vitest';
-import {
-  NoteEntrySchema,
-  type NoteEntry,
-} from '../../../src/systems/match/catalog/notes';
+import { NoteEntrySchema, type NoteEntry } from '../../../src/systems/match/catalog/notes';
 import {
   PLAN_REQUIREMENT_KINDS,
   PlanEntrySchema,
@@ -133,9 +130,7 @@ describe('every effect field of the option schemas', () => {
   it('is listed here, so a new schema field cannot dodge the coverage check', () => {
     expect(topLevel(STIPULATION_LEAVES)).toEqual(effectFields(StipulationEntrySchema.shape));
     expect(topLevel(NOTE_LEAVES)).toEqual(effectFields(NoteEntrySchema.shape));
-    expect(topLevel(PLAN_LEAVES)).toEqual(
-      effectFields(PlanEntrySchema.shape),
-    );
+    expect(topLevel(PLAN_LEAVES)).toEqual(effectFields(PlanEntrySchema.shape));
   });
 
   it.each(STIPULATION_LEAVES.map((leaf) => [leaf.path, leaf] as const))(

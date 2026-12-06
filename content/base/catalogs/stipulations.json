@@ -21,7 +21,12 @@
       { "traitKey": "lovesHardcore", "reaction": "loves" },
       { "traitKey": "refusesHardcore", "reaction": "refuses" }
     ],
-    "promotionStyleFit": { "hardcore": 1.5, "hardHitting": 1.2, "technical": 0.5, "entertainment": 0.8 },
+    "promotionStyleFit": {
+      "hardcore": 1.5,
+      "hardHitting": 1.2,
+      "technical": 0.5,
+      "entertainment": 0.8
+    },
     "finishRules": { "denyCategories": ["disqualification", "countOut"] }
   },
   {

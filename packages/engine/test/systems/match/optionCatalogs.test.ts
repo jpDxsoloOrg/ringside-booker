@@ -205,9 +205,7 @@ describe('a pack patch to an option', () => {
     id: 'option-addon',
     dependsOn: [{ id: 'option-base', version: '^1.0.0' }],
     records: {
-      stipulation: [
-        { key: 'hardcore', $override: 'patch', crowd: { factor: 1.2, add: 0 } },
-      ],
+      stipulation: [{ key: 'hardcore', $override: 'patch', crowd: { factor: 1.2, add: 0 } }],
     },
   });
 
@@ -229,9 +227,7 @@ describe('a pack patch to an option', () => {
       id: 'option-addon',
       dependsOn: [{ id: 'option-base', version: '^1.0.0' }],
       records: {
-        stipulation: [
-          { key: 'hardcore', $override: 'patch', crowd: { factor: 1.8, add: 0 } },
-        ],
+        stipulation: [{ key: 'hardcore', $override: 'patch', crowd: { factor: 1.8, add: 0 } }],
       },
     });
     const resolved = resolvePacks([base, badAddon], ['option-addon']);

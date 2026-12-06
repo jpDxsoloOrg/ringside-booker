@@ -12,13 +12,15 @@ MTCH7-01 ships the three catalogs as validated data, the loader wiring, the cont
 
 Each catalog is a pack record kind, snapshotted into `meta.catalogs` at new game keyed by content key:
 
-| Record kind      | Pack file                  | Snapshot key (`meta.catalogs`) | Content key           |
-| ---------------- | -------------------------- | ------------------------------ | --------------------- |
-| `stipulation`    | `catalogs/stipulations.json` | `stipulations`               | `stipulation.hardcore` |
-| `productionNote` | `catalogs/notes.json`        | `productionNotes`            | `note.major-spot`     |
-| `matchPlan`      | `catalogs/match-plans.json`  | `matchPlans`                 | `plan.sprint`         |
+- `stipulation`: pack file `catalogs/stipulations.json`, snapshot key `stipulations`, content key such as `stipulation.hardcore`;
+- `productionNote`: pack file `catalogs/notes.json`, snapshot key `productionNotes`, content key such as `note.major-spot`;
+- `matchPlan`: pack file `catalogs/match-plans.json`, snapshot key `matchPlans`, content key such as `plan.sprint`.
 
 Pack files hold keys without a prefix (`hardcore`); the snapshot holds the content key and every field filled in. A game started before match options existed has none of the three catalogs; `match.options` then reports `available: false`.
+
+### Where the schemas live
+
+The runtime schemas are in `packages/engine/src/model/option-catalogs/` (`parts.ts`, `stipulations.ts`, `notes.ts`, `plans.ts`), because `model/catalogs.ts` builds the snapshot schema from them and the model must never import from `systems/`. The files in `systems/match/catalog/` re-export them for the match system. The model folder may import only zod, `model/primitives` and leaf modules that do not lead back to `model/catalogs.ts` or `model/world-meta.ts`: `entities/push`, `entities/promotion-style`, `entities/person`, `entities/participant`, `entities/entity-refinements` and `duration-class`. Importing `entities/employment` there closes an import cycle.
 
 ### Effects are structured fields, never strings
 
@@ -30,69 +32,61 @@ A ring style that suits a stipulation, plan or match earns a bonus; a style that
 
 ### Stipulation fields
 
-| Field               | Type                                         | Rules                                                                          |
-| ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------ |
-| `key`               | content key                                  | `stipulation.` prefix                                                          |
-| `name`              | string                                       | 1-40 characters                                                                |
-| `summary`           | string                                       | 1-160 characters, player text                                                  |
-| `tags`              | list                                         | `weapons`, `hardcore`, `technical`, `endurance`, `spectacle`, `comedy`         |
-| `crowd`             | `{ factor, add }`                            | factor 0.5-1.5 (1), add -10..10 (0)                                            |
-| `workRate`          | `{ factor, add }`                            | as `crowd`                                                                     |
-| `durationShift`     | -1, 0 or 1                                   | shorter, none or longer slot class (0)                                         |
-| `risk`              | `{ injury, fatigue, wear }`                  | each 0-4 (1)                                                                   |
-| `styleFit`          | `{ favoured, disfavoured }`                  | ring styles; the two lists must not overlap                                    |
-| `traitReactions`    | list of `{ traitKey, reaction }`             | `loves` or `refuses`; a trait appears once                                     |
-| `promotionStyleFit` | promotion style → number                     | 0-2; a style left out reads as 1                                               |
-| `eligibility`       | see below                                    | `minSides ≤ maxSides`, `minCompetitors ≤ maxCompetitors`                       |
-| `finishRules`       | `{ denyCategories, requireMethodKeys }`      | `denyCategories` are finish categories; methods are method keys                |
-| `expectsNotes`      | list                                         | notes the stipulation is built around                                          |
-| `excludes`          | list                                         | stipulations it cannot be booked with; must be symmetric                       |
+- `key`: content key with the `stipulation.` prefix.
+- `name`: string, 1-40 characters.
+- `summary`: string, 1-160 characters, player text.
+- `tags`: list of `weapons`, `hardcore`, `technical`, `endurance`, `spectacle`, `comedy`.
+- `crowd`: `{ factor, add }`, factor 0.5-1.5 (1), add -10..10 (0).
+- `workRate`: `{ factor, add }`, as `crowd`.
+- `durationShift`: -1, 0 or 1 for a shorter, unchanged or longer slot class (0).
+- `risk`: `{ injury, fatigue, wear }`, each 0-4 (1).
+- `styleFit`: `{ favoured, disfavoured }`, ring styles; the two lists must not overlap.
+- `traitReactions`: list of `{ traitKey, reaction }`, `loves` or `refuses`; a trait appears once.
+- `promotionStyleFit`: promotion style to number, 0-2; a style left out reads as 1.
+- `eligibility`: see below; `minSides ≤ maxSides` and `minCompetitors ≤ maxCompetitors`.
+- `finishRules`: `{ denyCategories, requireMethodKeys }`; `denyCategories` are finish categories and the methods are method keys.
+- `expectsNotes`: list of the notes the stipulation is built around.
+- `excludes`: list of the stipulations it cannot be booked with; must be symmetric.
 
 `eligibility` holds the optional `minSides`, `maxSides`, `minCompetitors`, `maxCompetitors`, `matchTypeKeys` and `minPush`. In a pack file, fields that mean "no change" may be left out; the loader fills them in.
 
 ### Production note fields
 
-| Field              | Type                    | Rules                                                                        |
-| ------------------ | ----------------------- | ---------------------------------------------------------------------------- |
-| `key`, `name`, `summary` | as stipulations   | `note.` prefix                                                               |
-| `crowd`            | `{ add }`               | -10..10 (0)                                                                  |
-| `workRate`         | `{ factor, add }`       | as stipulations                                                              |
-| `blendTowardCrowd` | number                  | 0-1 (0)                                                                      |
-| `longSlotPenalty`  | number                  | 0-20 (0)                                                                     |
-| `pyroCapped`       | boolean                 | special effects cap how much the note may add (false)                        |
-| `spotWorkers`      | `{ min, max }` or null  | 1-4 each, `min ≤ max`; null when the note is about the whole match           |
-| `risk`             | `{ injury, fatigue, wear }` | for every competitor, each 0-4 (1)                                       |
-| `spotRisk`         | `{ injury, fatigue, wear }` | for the spot workers only; must be neutral when `spotWorkers` is null    |
-| `keepItSafe`       | boolean                 | false                                                                        |
-| `baseCost`         | integer                 | 0-10,000,000 whole currency units; converted with `fromWhole`                |
-| `excludes`         | list                    | notes it cannot be booked with; symmetric                                    |
+- `key`, `name`, `summary`: as stipulations, with the `note.` prefix.
+- `crowd`: `{ add }`, -10..10 (0).
+- `workRate`: `{ factor, add }`, as stipulations.
+- `blendTowardCrowd`: number, 0-1 (0).
+- `longSlotPenalty`: number, 0-20 (0).
+- `pyroCapped`: boolean; special effects cap how much the note may add (false).
+- `spotWorkers`: `{ min, max }` or null, 1-4 each, `min ≤ max`; null when the note is about the whole match.
+- `risk`: `{ injury, fatigue, wear }` for every competitor, each 0-4 (1).
+- `spotRisk`: `{ injury, fatigue, wear }` for the spot workers only; must be neutral when `spotWorkers` is null.
+- `keepItSafe`: boolean (false).
+- `baseCost`: integer, 0-10,000,000 whole currency units; converted with `fromWhole`.
+- `excludes`: list of the notes it cannot be booked with; symmetric.
 
 ### Match plan fields
 
-| Field               | Type                       | Rules                                                                             |
-| ------------------- | -------------------------- | --------------------------------------------------------------------------------- |
-| `key`, `name`, `summary` | as stipulations       | `plan.` prefix                                                                    |
-| `statWeights`       | attribute → number         | `ringwork`, `psychology`, `stamina`, `safety`, `athleticism`, `charisma`, `presence`; 0-3, at least one above 0 |
-| `requirements`      | list                       | see below; an empty list is a plan any card can use                               |
-| `durationFit`       | `{ best, poorFactor, poorLabel }` | `best` is a non-empty list of `short`, `standard`, `long`; `poorFactor` 0-1; `poorLabel` at most 60 characters |
-| `promotionStyleFit` | promotion style → number   | 0-2                                                                               |
-| `traitReactions`    | as stipulations            |                                                                                   |
-| `risk`              | `{ injury, fatigue, wear }` | each 0-4 (1)                                                                     |
-| `reuse`             | `{ lookbackShows }`        | integer 0-20. **0 means the plan never decays**; it is never read as a default    |
+- `key`, `name`, `summary`: as stipulations, with the `plan.` prefix.
+- `statWeights`: attribute to number. The attributes are `ringwork`, `psychology`, `stamina`, `safety`, `athleticism`, `charisma` and `presence`; each 0-3, at least one above 0.
+- `requirements`: list, see below; an empty list is a plan any card can use.
+- `durationFit`: `{ best, poorFactor, poorLabel }`; `best` is a non-empty list of `short`, `standard`, `long`; `poorFactor` 0-1; `poorLabel` at most 60 characters.
+- `promotionStyleFit`: promotion style to number, 0-2.
+- `traitReactions`: as stipulations.
+- `risk`: `{ injury, fatigue, wear }`, each 0-4 (1).
+- `reuse`: `{ lookbackShows }`, integer 0-20. **0 means the plan never decays**; it is never read as a default.
 
-Each requirement has a `kind`, a player `label` and a `missedFactor` (0-1):
+Each requirement has a `kind`, a player `label` and a `missedFactor` (0-1). The kinds and their fields:
 
-| Kind             | Fields                                   |
-| ---------------- | ---------------------------------------- |
-| `sizeGap`        | `minHeightGapCm`, `minWeightGapKg`; either gap met is enough, at least one above 0 |
-| `pushGap`        | `minSteps` 1-4                           |
-| `ageGap`         | `minYears` 1-40                          |
-| `heavyweights`   | `minWeightKg`                            |
-| `styles`         | `anyOf` (ring styles), `minCount`, `metFactor` 1-1.5; `missedFactor` must be 1 |
-| `distinctStyles` | `minCount` 2-6, `metFactor` 1-1.5; `missedFactor` must be 1 |
-| `starPower`      | `minCount`, `minPopularity` 0-100        |
-| `history`        | `recentShows` 1-20                       |
-| `notePresent`    | `noteKeys`: met when any of these notes is on the match |
+- `sizeGap`: `minHeightGapCm`, `minWeightGapKg`; either gap met is enough, at least one above 0.
+- `pushGap`: `minSteps` 1-4.
+- `ageGap`: `minYears` 1-40.
+- `heavyweights`: `minWeightKg`.
+- `styles`: `anyOf` (ring styles), `minCount`, `metFactor` 1-1.5; `missedFactor` must be 1.
+- `distinctStyles`: `minCount` 2-6, `metFactor` 1-1.5; `missedFactor` must be 1.
+- `starPower`: `minCount`, `minPopularity` 0-100.
+- `history`: `recentShows` 1-20.
+- `notePresent`: `noteKeys`, met when any of these notes is on the match.
 
 `notePresent` names its notes `noteKeys`, not `anyOf` like the style requirement, so the loader's reference check can tell note references from ring styles.
 

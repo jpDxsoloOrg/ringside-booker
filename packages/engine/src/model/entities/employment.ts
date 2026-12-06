@@ -27,6 +27,7 @@ import {
 import { defineTable } from '../table-def';
 import { tableOf, type WorldView } from '../world';
 import { brandsTable } from './brand';
+import { PUSH_LEVELS, PushSchema, type Push } from './push';
 
 // ---------------------------------------------------------------------------------------------
 // Lifecycle
@@ -120,17 +121,8 @@ export const ALIGNMENTS = ['face', 'heel', 'tweener'] as const;
 export const AlignmentSchema = z.enum(ALIGNMENTS);
 export type Alignment = z.infer<typeof AlignmentSchema>;
 
-/** Card positions, from the top of the card down. `none` = not pushed at all (crew, managers). */
-export const PUSH_LEVELS = [
-  'mainEvent',
-  'upperCard',
-  'midCard',
-  'lowerCard',
-  'enhancement',
-  'none',
-] as const;
-export const PushSchema = z.enum(PUSH_LEVELS);
-export type Push = z.infer<typeof PushSchema>;
+/** Card positions live in the leaf `push.ts` (no import cycle); re-exported here. */
+export { PUSH_LEVELS, PushSchema, type Push };
 
 export const CONTRACT_KINDS = ['written', 'perAppearance', 'development', 'tour'] as const;
 export const ContractKindSchema = z.enum(CONTRACT_KINDS);

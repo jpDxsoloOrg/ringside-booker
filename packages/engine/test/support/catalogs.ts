@@ -87,11 +87,7 @@ function readTestCatalogs(): Catalogs {
       (value) => stipulationRecord.full.parse(value),
       toStipulationDef,
     ),
-    productionNotes: catalogFrom(
-      'notes.json',
-      (value) => noteRecord.full.parse(value),
-      toNoteDef,
-    ),
+    productionNotes: catalogFrom('notes.json', (value) => noteRecord.full.parse(value), toNoteDef),
     matchPlans: catalogFrom(
       'match-plans.json',
       (value) => matchPlanRecord.full.parse(value),

@@ -222,7 +222,15 @@ function optionCatalogIssue(content: MergedContent, issue: OptionCatalogIssue): 
   if (issue.key.startsWith(`${packs.PLAN_CONTENT_PREFIX}.`)) {
     const merged = content.records.matchPlan.get(planKey);
     if (merged !== undefined) {
-      return recordIssue('error', 'segment-keys', 'matchPlan', planKey, merged, field, issue.message);
+      return recordIssue(
+        'error',
+        'segment-keys',
+        'matchPlan',
+        planKey,
+        merged,
+        field,
+        issue.message,
+      );
     }
   }
   return validationError({
