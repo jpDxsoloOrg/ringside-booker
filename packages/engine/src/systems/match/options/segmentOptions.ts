@@ -27,9 +27,9 @@ export interface SegmentOptionsInput {
 
 /** No options at all: what a preview without `options` and a save from before MTCH7-02 mean. */
 export const NO_SEGMENT_OPTIONS: SegmentOptionsInput = Object.freeze({
-  stipulationKeys: Object.freeze([]) as readonly ContentKey[],
-  noteKeys: Object.freeze([]) as readonly ContentKey[],
-  spotPersonIds: Object.freeze([]) as readonly PersonId[],
+  stipulationKeys: Object.freeze([]),
+  noteKeys: Object.freeze([]),
+  spotPersonIds: Object.freeze([]),
   planKey: null,
 });
 

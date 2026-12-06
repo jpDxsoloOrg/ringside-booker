@@ -50,12 +50,10 @@ describe('the segment option fields', () => {
   });
 
   it('loads a match written before MTCH7-02 with empty options', () => {
-    const {
-      noteKeys: _notes,
-      spotPersonIds: _spots,
-      planKey: _plan,
-      ...oldMatch
-    } = makeMatch(1).match;
+    const oldMatch: Partial<MatchSegment['match']> = { ...makeMatch(1).match };
+    delete oldMatch.noteKeys;
+    delete oldMatch.spotPersonIds;
+    delete oldMatch.planKey;
     const parsed = SegmentSchema.parse({ ...makeMatch(1), match: oldMatch });
     expect(parsed.kind === 'match' && parsed.match).toMatchObject({
       noteKeys: [],

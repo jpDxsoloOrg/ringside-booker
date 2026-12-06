@@ -94,9 +94,8 @@ describe('segmentOptionsOf', () => {
 
 describe('simpleInputsNote', () => {
   const notesIn = (calc: ReturnType<typeof startCalc>) =>
-    calc
-      .done()
-      .trace.children.filter((node) => node.kind === 'note')
+    (calc.done().trace.children ?? [])
+      .filter((node) => node.kind === 'note')
       .map((node) => node.label);
 
   it('adds the policy line exactly once per stage trace', () => {
