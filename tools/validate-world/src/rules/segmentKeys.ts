@@ -5,6 +5,9 @@
  *   (`packs.catalogsFromRecords`) and runs the engine's `checkSegmentContentKeys` on the loaded
  *   world with them: an unknown match type, win method or angle type on a segment is an error
  *   naming the segment and the field.
+ * - A match's production notes (`match.noteKeys`) each name a note in the notes catalog, with no
+ *   note twice, and a non-null `match.planKey` names a plan in the match plan catalog (error, naming
+ *   the segment and the field). Matches with no notes and no plan pass.
  * - Booking needs a singles-like match type: at least one match type that is not hidden, with
  *   `sides.min` 2 and `sideSize.min` 1 (error).
  * - No two entries of one catalog share a name, compared the way `unique-names` compares (error).
@@ -241,6 +244,55 @@ function optionCatalogIssue(content: MergedContent, issue: OptionCatalogIssue): 
   });
 }
 
+/**
+ * MTCH7-02: a match's `noteKeys` name production notes, with no key twice, and a non-null `planKey`
+ * names a match plan. A catalog the packs do not define is not checked, the same way
+ * `checkSegmentContentKeys` skips one. Segments with no notes and no plan always pass.
+ */
+function checkSegmentOptions(world: GameWorldView, content: MergedContent): ValidationIssue[] {
+  const { productionNotes, matchPlans } = packs.catalogsFromRecords(content.records);
+  const packId = content.packs.at(-1)?.id ?? '';
+  const issues: ValidationIssue[] = [];
+  const issue = (segmentId: string, path: (string | number)[], message: string) =>
+    validationError({
+      code: 'segment-keys',
+      packId,
+      path: ['segments', segmentId, 'match', ...path],
+      message: `segments ${segmentId}: ${message}`,
+    });
+  for (const segment of world.tables.segments.values()) {
+    if (segment.kind !== 'match') {
+      continue;
+    }
+    const { noteKeys, planKey } = segment.match;
+    const seen = new Set<string>();
+    noteKeys.forEach((noteKey, index) => {
+      const path = ['noteKeys', index];
+      const field = `match.noteKeys[${String(index)}]`;
+      if (seen.has(noteKey)) {
+        issues.push(issue(segment.id, path, `${field} ${noteKey} is already given earlier`));
+        return;
+      }
+      seen.add(noteKey);
+      if (productionNotes !== undefined && !Object.hasOwn(productionNotes, noteKey)) {
+        issues.push(
+          issue(segment.id, path, `${field} ${noteKey} is not a production note in the catalog`),
+        );
+      }
+    });
+    if (planKey !== null && matchPlans !== undefined && !Object.hasOwn(matchPlans, planKey)) {
+      issues.push(
+        issue(
+          segment.id,
+          ['planKey'],
+          `match.planKey ${planKey} is not a match plan in the catalog`,
+        ),
+      );
+    }
+  }
+  return issues;
+}
+
 /** MTCH7-01: stipulations, production notes and match plans are sound as a set. */
 function checkOptions(content: MergedContent): ValidationIssue[] {
   const catalogs = packs.catalogsFromRecords(content.records);
@@ -250,10 +302,11 @@ function checkOptions(content: MergedContent): ValidationIssue[] {
 export const segmentKeys: ContentRule = {
   id: 'segment-keys',
   description:
-    'Every stored segment key names a catalog entry; the catalogs have a singles-like match type, unique names and beat default keys, and the finish catalog is sound',
+    'Every stored segment key (notes and plan included) names a catalog entry; the catalogs have a singles-like match type, unique names and beat default keys, and the finish catalog is sound',
   check(world, content) {
     return [
       ...checkSegments(world, content),
+      ...checkSegmentOptions(world, content),
       ...checkSinglesLike(content),
       ...CATALOG_KINDS.flatMap((kind) => checkUniqueNames(content, kind)),
       ...checkDefaultBeats(content),
