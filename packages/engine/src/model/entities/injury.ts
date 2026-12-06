@@ -53,18 +53,18 @@ export const InjuryRecordSchema = z
     noticedOn: zGameDate.nullable(),
   })
   .refine((injury) => compareDates(injury.expectedReturn, injury.since) >= 0, {
-    message: 'expectedReturn must not be before since',
+    error: 'expectedReturn must not be before since',
     path: ['expectedReturn'],
   })
   .refine(
     (injury) => injury.returnedOn === null || compareDates(injury.returnedOn, injury.since) >= 0,
     {
-      message: 'returnedOn must not be before since',
+      error: 'returnedOn must not be before since',
       path: ['returnedOn'],
     },
   )
   .refine((injury) => isPresentIff(injury.segmentId, injury.source === 'segment'), {
-    message: 'segmentId is set exactly when source is segment',
+    error: 'segmentId is set exactly when source is segment',
     path: ['segmentId'],
   });
 

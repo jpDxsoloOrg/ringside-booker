@@ -111,11 +111,11 @@ const zCalendarWindow = z
     brandId: zId('brand').optional(),
   })
   .refine((args) => compareDates(args.to, args.from) >= 0, {
-    message: CALENDAR_RANGE_MESSAGES.backwards,
+    error: CALENDAR_RANGE_MESSAGES.backwards,
     path: ['to'],
   })
   .refine((args) => diffDays(args.from, args.to) <= MAX_CALENDAR_RANGE_DAYS, {
-    message: CALENDAR_RANGE_MESSAGES.tooLong,
+    error: CALENDAR_RANGE_MESSAGES.tooLong,
     path: ['to'],
   });
 

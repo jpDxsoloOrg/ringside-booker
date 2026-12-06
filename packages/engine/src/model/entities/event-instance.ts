@@ -161,19 +161,19 @@ export const EventInstanceSchema = z
     liveRun: LiveShowRunSchema.optional(),
   })
   .refine((instance) => compareDates(instance.airDate, instance.date) >= 0, {
-    message: 'airDate must not be before date',
+    error: 'airDate must not be before date',
     path: ['airDate'],
   })
   .refine((instance) => isPresentIff(instance.result, instance.status === 'completed'), {
-    message: 'result is set exactly when status is completed',
+    error: 'result is set exactly when status is completed',
     path: ['result'],
   })
   .refine((instance) => instance.venueId === null || instance.genericVenue === null, {
-    message: 'a show has a real venue or a generic venue, not both',
+    error: 'a show has a real venue or a generic venue, not both',
     path: ['genericVenue'],
   })
   .refine((instance) => isPresentIff(instance.cancellation, instance.status === 'cancelled'), {
-    message: 'cancellation is set exactly when status is cancelled',
+    error: 'cancellation is set exactly when status is cancelled',
     path: ['cancellation'],
   })
   .refine(
@@ -181,7 +181,7 @@ export const EventInstanceSchema = z
       instance.liveRun === undefined ||
       instance.status === 'scheduled' ||
       instance.status === 'booked',
-    { message: 'only a show that has not finished can be part-way through', path: ['liveRun'] },
+    { error: 'only a show that has not finished can be part-way through', path: ['liveRun'] },
   );
 
 export type EventResult = z.infer<typeof EventResultSchema>;

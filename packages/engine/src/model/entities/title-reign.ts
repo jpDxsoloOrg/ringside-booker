@@ -34,7 +34,7 @@ export const TitleReignSchema = z
       .array(zId('person'))
       .min(1)
       .max(MAX_REIGN_HOLDERS)
-      .refine((holderIds) => !hasDuplicates(holderIds), { message: 'holderIds must be unique' }),
+      .refine((holderIds) => !hasDuplicates(holderIds), { error: 'holderIds must be unique' }),
     /** The team that holds a tag or trios title, when the holders won it as a team. */
     teamId: zId('team').nullable(),
     wonOn: zGameDate,
@@ -52,19 +52,19 @@ export const TitleReignSchema = z
     holderNamesAtTime: z.array(zName(80)),
   })
   .refine((reign) => reign.lostOn === null || compareDates(reign.lostOn, reign.wonOn) >= 0, {
-    message: 'lostOn must not be before wonOn',
+    error: 'lostOn must not be before wonOn',
     path: ['lostOn'],
   })
   .refine((reign) => isPresentIff(reign.endReason, reign.lostOn !== null), {
-    message: 'endReason is set exactly when lostOn is set',
+    error: 'endReason is set exactly when lostOn is set',
     path: ['endReason'],
   })
   .refine((reign) => reign.endedInSegmentId === null || reign.lostOn !== null, {
-    message: 'a current reign cannot have endedInSegmentId',
+    error: 'a current reign cannot have endedInSegmentId',
     path: ['endedInSegmentId'],
   })
   .refine((reign) => reign.holderNamesAtTime.length === reign.holderIds.length, {
-    message: 'holderNamesAtTime must have one name per holder',
+    error: 'holderNamesAtTime must have one name per holder',
     path: ['holderNamesAtTime'],
   });
 

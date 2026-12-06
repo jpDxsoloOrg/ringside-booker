@@ -48,7 +48,7 @@ export const stipulationTagListSchema = uniqueKeys(z.enum(STIPULATION_TAGS));
 
 export const stipulationKeySchema = zContentKey.refine(
   (key) => key.startsWith(`${STIPULATION_KEY_PREFIX}.`),
-  { message: `must be a stipulation content key starting with "${STIPULATION_KEY_PREFIX}."` },
+  { error: `must be a stipulation content key starting with "${STIPULATION_KEY_PREFIX}."` },
 );
 
 export const optionNameSchema = zName(OPTION_NAME_MAX_LENGTH);

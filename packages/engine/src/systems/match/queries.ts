@@ -416,7 +416,7 @@ const slotRolesArgs = z
     (args) =>
       args.matchTypeKeys === undefined ||
       args.matchTypeKeys.length === args.slots + args.preShowSlots,
-    { message: 'must have one entry per slot, pre-show first', path: ['matchTypeKeys'] },
+    { error: 'must have one entry per slot, pre-show first', path: ['matchTypeKeys'] },
   );
 
 interface SlotPlace {

@@ -1021,3 +1021,27 @@ export {
   type WorkerInjuryResult,
   type WorkerPhysicalToll,
 } from './physical';
+
+// Production notes (MTCH7-04): their tunables, the note effect and note cost formulas and the risk
+// the notes bring. Design: docs/design/match-options.md.
+export { PRODUCTION_NOTES_TUNABLE_CATEGORY, noteTunables } from './options/noteTunables';
+export {
+  NOTE_BLEND_LABEL,
+  NOTE_EFFECT_DOC_REF,
+  NOTE_EFFECT_LABEL,
+  NOTE_LONG_SLOT_LABEL,
+  NO_PYRO_NOTE,
+  noteEffect,
+  productionNoteLabel,
+  pyroCapNote,
+  type NoteEffectInputs,
+  type NoteEffectNote,
+  type NoteEffectTarget,
+} from './formulas/noteEffect';
+export {
+  NOTE_COST_DOC_REF,
+  NO_PRODUCTION_COST_NOTE,
+  noteCost,
+  type NoteCostInputs,
+} from './formulas/noteCost';
+export { majorSpotSource, noteRiskContributions, type NoteRiskSource } from './options/noteRisk';

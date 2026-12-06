@@ -14,6 +14,7 @@ import type { GameDate } from '../../core/date';
 import type { PersonId, PromotionId, RegionId } from '../../core/ids';
 import { zEventImportance, type EventImportance } from '../../model/entities/event-definition';
 import { MAX_SIDE } from '../../model/entities/participant';
+import { MAX_NOTES_PER_MATCH, MAX_SPOT_WORKERS } from '../../model/entities/segment';
 import { zContentKey, zId } from '../../model/primitives';
 import type { GameWorldView } from '../../model/tables';
 import type { SegmentKind, SegmentRatingInput } from './rating/types';
@@ -53,6 +54,19 @@ export interface PreviewArgs {
    * arguments; an unknown id is refused. Left out, none run and the answer has no `extensions`.
    */
   extensions?: PreviewExtensionArgs | undefined;
+  /**
+   * MTCH7-02: the draft's stipulations, production notes, spot workers and plan, the same shape
+   * `segment.match` stores. Left out, none, so existing lab calls rate as before.
+   */
+  options?: PreviewOptionsArgs | undefined;
+}
+
+/** The options a preview rates with (MTCH7-02); every part defaults to none. */
+export interface PreviewOptionsArgs {
+  stipulationKeys: ContentKey[];
+  noteKeys: ContentKey[];
+  spotPersonIds: PersonId[];
+  planKey: ContentKey | null;
 }
 
 const previewArgsShape = {
@@ -71,6 +85,14 @@ const previewArgsShape = {
   previewSeed: z.number().int().min(0).max(PREVIEW_SEED_MAX),
   crew: z.strictObject({ producerId: zId('person').nullable() }).optional(),
   extensions: zPreviewExtensionArgs.optional(),
+  options: z
+    .strictObject({
+      stipulationKeys: z.array(zContentKey).default([]),
+      noteKeys: z.array(zContentKey).max(MAX_NOTES_PER_MATCH).default([]),
+      spotPersonIds: z.array(zId('person')).max(MAX_SPOT_WORKERS).default([]),
+      planKey: zContentKey.nullable().default(null),
+    })
+    .optional(),
 };
 
 /** Zod schema for {@link PreviewArgs} (strict: unknown keys are refused). */
@@ -152,5 +174,6 @@ export function previewInputOf(
       date,
     },
     promotionId,
+    ...(args.options === undefined ? {} : { options: args.options }),
   };
 }

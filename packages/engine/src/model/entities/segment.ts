@@ -37,6 +37,9 @@ export const MAX_ANNOUNCERS = 4;
 /** Fewest and most beats in an angle. */
 export const MIN_ANGLE_BEATS = 1;
 export const MAX_ANGLE_BEATS = 8;
+/** MTCH7-02: schema ceilings for production notes and spot workers on one match. */
+export const MAX_NOTES_PER_MATCH = 6;
+export const MAX_SPOT_WORKERS = 4;
 /** Star ratings are 0-5 in quarter stars. */
 export const MAX_STARS = 5;
 export const STAR_STEP = 0.25;
@@ -44,7 +47,7 @@ export const STAR_STEP = 0.25;
 function uniqueArray<T extends z.ZodType<string>>(element: T, fieldName: string) {
   return z
     .array(element)
-    .refine((values) => !hasDuplicates(values), { message: `${fieldName} must be unique` });
+    .refine((values) => !hasDuplicates(values), { error: `${fieldName} must be unique` });
 }
 
 /** The people working a segment who are not in it. */
@@ -107,6 +110,18 @@ export type ResultPlan = z.infer<typeof ResultPlanSchema>;
 export const MatchDetailsSchema = z.strictObject({
   matchTypeKey: zContentKey,
   stipulationKeys: uniqueArray(zContentKey, 'stipulationKeys'),
+  /**
+   * MTCH7-02: the production notes the booker gave (keys into the notes catalog), in the order
+   * given. Saves from before MTCH7-02 load with none.
+   */
+  noteKeys: uniqueArray(zContentKey, 'noteKeys').max(MAX_NOTES_PER_MATCH).default([]),
+  /**
+   * MTCH7-02: who takes the big spot. Each must compete in this match, and there are none
+   * without a note.
+   */
+  spotPersonIds: uniqueArray(zId('person'), 'spotPersonIds').max(MAX_SPOT_WORKERS).default([]),
+  /** MTCH7-02: the match plan (a key into the plans catalog), or null for none. */
+  planKey: zContentKey.nullable().default(null),
   /** Titles on the line; empty for a non-title match. */
   titleIds: uniqueArray(zId('title'), 'titleIds'),
   /** The planned finish, or null to let the match decide. */
@@ -334,6 +349,47 @@ function checkMatchSides(view: WorldView): IntegrityIssue[] {
 }
 
 /**
+ * MTCH7-02: every spot worker is a competitor in that match, and spot workers come only with
+ * production notes.
+ */
+function checkSpotWorkers(view: WorldView): IntegrityIssue[] {
+  const participants = tableOf(view, participantsTable);
+  const issues: IntegrityIssue[] = [];
+  for (const segment of tableOf(view, segmentsTable).values()) {
+    if (!isMatch(segment) || segment.match.spotPersonIds.length === 0) {
+      continue;
+    }
+    if (segment.match.noteKeys.length === 0) {
+      issues.push({
+        code: 'segments.spotWorkersWithoutNote',
+        table: TABLE,
+        id: segment.id,
+        path: 'match.spotPersonIds',
+        message: `segments ${segment.id}: has spot workers but no production notes`,
+      });
+    }
+    const competitors = new Set(
+      participants
+        .lookup('bySegment', segment.id)
+        .filter((participant) => participant.role === 'competitor')
+        .map((participant) => participant.personId),
+    );
+    segment.match.spotPersonIds.forEach((personId, index) => {
+      if (!competitors.has(personId)) {
+        issues.push({
+          code: 'segments.spotWorkerNotCompeting',
+          table: TABLE,
+          id: segment.id,
+          path: `match.spotPersonIds[${String(index)}]`,
+          message: `segments ${segment.id}: spot worker ${personId} is not a competitor in the match`,
+        });
+      }
+    });
+  }
+  return issues;
+}
+
+/**
  * Rules (6) and (7): titles on the line belong to the show's promotion, and a rating exists only
  * once the show is completed, or once the segment has run on a show under way (EVT10-01's
  * `liveRun`). A match `outcome` on a show that has not run is the booker's planned
@@ -390,6 +446,7 @@ export const segmentsTable = defineTable<'segment', Segment>({
     { path: 'crew.producerId', target: 'person', nullable: true },
     { path: 'crew.announcerIds[]', target: 'person', nullable: false },
     { path: 'match.titleIds[]', target: 'title', nullable: false },
+    { path: 'match.spotPersonIds[]', target: 'person', nullable: false },
     { path: 'angle.beats[].personIds[]', target: 'person', nullable: false },
   ],
   indexes: [
@@ -408,6 +465,7 @@ export const segmentsTable = defineTable<'segment', Segment>({
   invariants: [
     { name: 'cardSlotsWithinFormat', check: checkCardSlots },
     { name: 'matchSidesValid', check: checkMatchSides },
+    { name: 'spotWorkersCompete', check: checkSpotWorkers },
     { name: 'segmentMatchesItsInstance', check: checkAgainstInstance },
   ],
 });

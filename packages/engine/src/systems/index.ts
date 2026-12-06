@@ -34,6 +34,7 @@ import { broadcastSystem } from './broadcast';
 import { calendarEditorSystem } from './calendar/editor';
 import { draftSystem } from './draft';
 import { tradesSystem } from './trades';
+import { rankingsSystem } from './rankings';
 
 export { calendarSystem, healthSystem, matchSystem, workersSystem };
 export { bookingSystem };
@@ -56,6 +57,7 @@ export { broadcastSystem };
 export { calendarEditorSystem };
 export { draftSystem };
 export { tradesSystem };
+export { rankingsSystem };
 
 export const defaultSystems: readonly SystemBundle[] = Object.freeze([
   simSystem,
@@ -83,4 +85,5 @@ export const defaultSystems: readonly SystemBundle[] = Object.freeze([
   calendarEditorSystem,
   draftSystem,
   tradesSystem,
+  rankingsSystem,
 ]);
