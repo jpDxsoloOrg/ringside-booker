@@ -291,7 +291,15 @@ describe('SegmentEditorSheet', { timeout: TEST_TIMEOUT_MS }, () => {
           { personId: person(built, 0), side: 0, role: 'competitor', teamId: null },
           { personId: person(built, 1), side: 1, role: 'competitor', teamId: null },
         ],
-        match: { matchTypeKey: SINGLES, stipulationKeys: [], titleIds: [], finishKey: null },
+        match: {
+          matchTypeKey: SINGLES,
+          stipulationKeys: [],
+          noteKeys: [],
+          spotPersonIds: [],
+          planKey: null,
+          titleIds: [],
+          finishKey: null,
+        },
         outcome: { kind: 'win', winningSide: 0, methodKey: PINFALL },
       },
     });
@@ -553,7 +561,15 @@ describe('SegmentEditorSheet', { timeout: TEST_TIMEOUT_MS }, () => {
           { personId: person(built, 4), side: 0, role: 'competitor', teamId: null },
           { personId: person(built, 5), side: 1, role: 'competitor', teamId: null },
         ],
-        match: { matchTypeKey: SINGLES, stipulationKeys: [], titleIds: [], finishKey: null },
+        match: {
+          matchTypeKey: SINGLES,
+          stipulationKeys: [],
+          noteKeys: [],
+          spotPersonIds: [],
+          planKey: null,
+          titleIds: [],
+          finishKey: null,
+        },
         outcome: null,
       },
     });

@@ -5743,6 +5743,9 @@
         "match": {
           "matchTypeKey": "match.singles",
           "stipulationKeys": [],
+          "noteKeys": [],
+          "spotPersonIds": [],
+          "planKey": null,
           "titleIds": [],
           "finishKey": null
         },
@@ -5820,6 +5823,9 @@
         "match": {
           "matchTypeKey": "match.singles",
           "stipulationKeys": [],
+          "noteKeys": [],
+          "spotPersonIds": [],
+          "planKey": null,
           "titleIds": [
             "tit_0000000001"
           ],
@@ -5855,6 +5861,9 @@
         "match": {
           "matchTypeKey": "match.singles",
           "stipulationKeys": [],
+          "noteKeys": [],
+          "spotPersonIds": [],
+          "planKey": null,
           "titleIds": [],
           "finishKey": null
         },

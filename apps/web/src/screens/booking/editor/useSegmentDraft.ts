@@ -71,7 +71,15 @@ export function emptyDraft(kind: SegmentEditorKind, typeKey: ContentKey): Segmen
     return {
       kind: 'match',
       ...base,
-      match: { matchTypeKey: typeKey, stipulationKeys: [], titleIds: [], finishKey: null },
+      match: {
+        matchTypeKey: typeKey,
+        stipulationKeys: [],
+        noteKeys: [],
+        spotPersonIds: [],
+        planKey: null,
+        titleIds: [],
+        finishKey: null,
+      },
       outcome: null,
     };
   }

@@ -54,6 +54,9 @@ function singles(left: PersonId, right: PersonId): SegmentDraft {
     match: {
       matchTypeKey: parseContentKey('match.singles'),
       stipulationKeys: [],
+      noteKeys: [],
+      spotPersonIds: [],
+      planKey: null,
       titleIds: [],
       finishKey: null,
     },

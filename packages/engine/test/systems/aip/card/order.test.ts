@@ -40,6 +40,9 @@ function segment(code: string, index: number): PlannedSegment {
             match: {
               matchTypeKey: parseContentKey('match.singles'),
               stipulationKeys: [],
+              noteKeys: [],
+              spotPersonIds: [],
+              planKey: null,
               titleIds: [],
               finishKey: null,
             },

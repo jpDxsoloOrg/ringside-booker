@@ -157,6 +157,16 @@ export function ratingInputFromSegment(
     },
     promotionId: show.promotionId,
     resolution: resolutionOf(segment),
+    ...(segment.kind === 'match'
+      ? {
+          options: {
+            stipulationKeys: [...segment.match.stipulationKeys],
+            noteKeys: [...segment.match.noteKeys],
+            spotPersonIds: [...segment.match.spotPersonIds],
+            planKey: segment.match.planKey,
+          },
+        }
+      : {}),
     ...(segment.kind === 'angle' ? { angle: angleInputOf(read, segment, participants) } : {}),
   };
 }

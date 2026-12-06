@@ -60,6 +60,9 @@ function singlesDraft(outcome: MatchDraft['outcome'], finishKey: string | null =
     match: {
       matchTypeKey: SINGLES,
       stipulationKeys: [],
+      noteKeys: [],
+      spotPersonIds: [],
+      planKey: null,
       titleIds: [],
       finishKey: finishKey === null ? null : parseContentKey(finishKey),
     },

@@ -592,6 +592,9 @@ const SINGLES_DRAFT: SegmentDraft = {
   match: {
     matchTypeKey: parseContentKey('match.singles'),
     stipulationKeys: [],
+    noteKeys: [],
+    spotPersonIds: [],
+    planKey: null,
     titleIds: [],
     finishKey: null,
   },
@@ -610,6 +613,9 @@ const TAG_DRAFT: SegmentDraft = {
   match: {
     matchTypeKey: parseContentKey('match.tag-team'),
     stipulationKeys: [],
+    noteKeys: [],
+    spotPersonIds: [],
+    planKey: null,
     titleIds: [TAG_TITLE_ID],
     finishKey: null,
   },

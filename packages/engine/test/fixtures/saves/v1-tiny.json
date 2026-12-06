@@ -9,7 +9,7 @@
     "label": "Test save",
     "promotionName": "Test Promotion A",
     "promotionShortName": "TPA",
-    "schemaFingerprint": "434075aeea4920825325051e2ce0d515",
+    "schemaFingerprint": "c5ae3dd492302461243ea17fad0c7f01",
     "startDate": "2026-01-05",
     "worldName": "Test Tiny World"
   },
@@ -5755,6 +5755,9 @@
             "match": {
               "finishKey": null,
               "matchTypeKey": "match.singles",
+              "noteKeys": [],
+              "planKey": null,
+              "spotPersonIds": [],
               "stipulationKeys": [],
               "titleIds": []
             },
@@ -5830,6 +5833,9 @@
             "match": {
               "finishKey": "finish.clean",
               "matchTypeKey": "match.singles",
+              "noteKeys": [],
+              "planKey": null,
+              "spotPersonIds": [],
               "stipulationKeys": [],
               "titleIds": [
                 "tit_0000000001"
@@ -5867,6 +5873,9 @@
             "match": {
               "finishKey": null,
               "matchTypeKey": "match.singles",
+              "noteKeys": [],
+              "planKey": null,
+              "spotPersonIds": [],
               "stipulationKeys": [],
               "titleIds": []
             },

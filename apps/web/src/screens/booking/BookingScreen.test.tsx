@@ -46,7 +46,15 @@ function singles(people: readonly PersonId[], outcome: MatchOutcome | null): Seg
       { personId: first, side: 0, role: 'competitor', teamId: null },
       { personId: second, side: 1, role: 'competitor', teamId: null },
     ],
-    match: { matchTypeKey: SINGLES, stipulationKeys: [], titleIds: [], finishKey: null },
+    match: {
+      matchTypeKey: SINGLES,
+      stipulationKeys: [],
+      noteKeys: [],
+      spotPersonIds: [],
+      planKey: null,
+      titleIds: [],
+      finishKey: null,
+    },
     outcome,
   };
 }
