@@ -42,7 +42,7 @@ export const PopularityShowRegionSchema = z
     capped: z.boolean(),
   })
   .refine((region) => (region.networkId !== null) === (region.source === 'tv'), {
-    message: 'networkId is set exactly when source is tv',
+    error: 'networkId is set exactly when source is tv',
     path: ['networkId'],
   });
 

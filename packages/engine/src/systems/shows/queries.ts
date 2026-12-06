@@ -148,11 +148,11 @@ export const completedSinceQuery: QueryDefinition<'shows.completedSince'> = defi
         limit: z.number().int().min(1).max(MAX_COMPLETED_SINCE).optional(),
       })
       .refine((args) => compareDates(args.to, args.from) >= 0, {
-        message: RESULTS_RANGE_MESSAGES.backwards,
+        error: RESULTS_RANGE_MESSAGES.backwards,
         path: ['to'],
       })
       .refine((args) => diffDays(args.from, args.to) <= MAX_RESULTS_RANGE_DAYS, {
-        message: RESULTS_RANGE_MESSAGES.tooLong,
+        error: RESULTS_RANGE_MESSAGES.tooLong,
         path: ['to'],
       }),
     run: (ctx, args) => {

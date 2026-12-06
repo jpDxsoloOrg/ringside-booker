@@ -63,7 +63,7 @@ const SHARES_MESSAGE = { message: 'Shares must add up to 1' };
 function rangeOf(min: number, max: number) {
   return z
     .strictObject({ min: z.number().min(min).max(max), max: z.number().min(min).max(max) })
-    .refine((range) => range.min <= range.max, { message: 'min must not be above max' });
+    .refine((range) => range.min <= range.max, { error: 'min must not be above max' });
 }
 
 const genderShares = z
@@ -106,7 +106,7 @@ const freeAgentStaffCounts = z.strictObject({
 const styleWeights = z
   .partialRecord(z.enum(WRESTLING_STYLES), weight)
   .refine((weights) => Object.values(weights).some((value) => value > 0), {
-    message: 'At least one style needs a weight above 0',
+    error: 'At least one style needs a weight above 0',
   });
 
 const promotionSpec = z.strictObject({

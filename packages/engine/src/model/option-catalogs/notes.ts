@@ -27,7 +27,7 @@ export const NOTE_SPOT_WORKERS_MIN = 1;
 export const NOTE_SPOT_WORKERS_MAX = 4;
 
 export const noteKeySchema = zContentKey.refine((key) => key.startsWith(`${NOTE_KEY_PREFIX}.`), {
-  message: `must be a note content key starting with "${NOTE_KEY_PREFIX}."`,
+  error: `must be a note content key starting with "${NOTE_KEY_PREFIX}."`,
 });
 
 const spotWorkerCountSchema = z

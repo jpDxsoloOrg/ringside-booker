@@ -44,7 +44,7 @@ export const STAR_STEP = 0.25;
 function uniqueArray<T extends z.ZodType<string>>(element: T, fieldName: string) {
   return z
     .array(element)
-    .refine((values) => !hasDuplicates(values), { message: `${fieldName} must be unique` });
+    .refine((values) => !hasDuplicates(values), { error: `${fieldName} must be unique` });
 }
 
 /** The people working a segment who are not in it. */

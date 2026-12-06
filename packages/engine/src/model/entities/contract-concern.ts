@@ -77,7 +77,7 @@ export const ContractConcernSchema = z
     ending: ContractEndingSchema.nullable(),
   })
   .refine((row) => !isEmptyConcern(row), {
-    message: 'A contract concern with every part null is deleted, never stored',
+    error: 'A contract concern with every part null is deleted, never stored',
     path: ['ending'],
   });
 

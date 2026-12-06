@@ -118,7 +118,7 @@ export const PromotionSchema = z
     ledgerMonths: z.array(LedgerMonthSchema).default([]),
   })
   .refine((promotion) => promotion.parentPromotionId !== promotion.id, {
-    message: 'A promotion cannot be its own parent',
+    error: 'A promotion cannot be its own parent',
     path: ['parentPromotionId'],
   });
 

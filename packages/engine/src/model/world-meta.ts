@@ -70,7 +70,7 @@ export const ContentPackRefSchema = z.strictObject({
 
 /** An ID minted for a content-pack record. */
 const zMintedId = z.string().refine((value) => kindOfId(value) !== null, {
-  message: 'Expected an entity ID',
+  error: 'Expected an entity ID',
 });
 
 function hasDuplicates(values: readonly string[]): boolean {
@@ -89,13 +89,13 @@ export const WorldMetaSchema = z
     players: z
       .array(PlayerSchema)
       .refine((players) => !hasDuplicates(players.map((player) => player.playerId)), {
-        message: 'playerId values must be unique',
+        error: 'playerId values must be unique',
       }),
     /** The content packs (and their versions) the world was built from. */
     contentPacks: z
       .array(ContentPackRefSchema)
       .refine((packs) => !hasDuplicates(packs.map((pack) => pack.id)), {
-        message: 'content pack ids must be unique',
+        error: 'content pack ids must be unique',
       }),
     /**
      * Record kind → pack record key → the ID minted for that record, so later systems, saves and
@@ -114,7 +114,7 @@ export const WorldMetaSchema = z
     daysSimulated: zNonNegativeInt,
   })
   .refine((meta) => compareDates(meta.currentDate, meta.startDate) >= 0, {
-    message: 'currentDate must not be before startDate',
+    error: 'currentDate must not be before startDate',
     path: ['currentDate'],
   });
 

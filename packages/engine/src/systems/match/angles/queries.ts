@@ -146,7 +146,7 @@ export const PreviewAngleArgsSchema = z
     aftermath: z.boolean().optional(),
   })
   .refine((args) => (args.slotRole === undefined) !== (args.slot === undefined), {
-    message: 'give either slotRole or slot',
+    error: 'give either slotRole or slot',
     path: ['slotRole'],
   });
 
