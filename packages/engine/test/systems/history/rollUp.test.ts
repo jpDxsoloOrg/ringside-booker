@@ -36,8 +36,12 @@ const KEEP = 28;
 /** Each deal's newest airings kept past the window: low, so ten weeks of airings get rolled up. */
 const KEEP_PER_DEAL = 2;
 
-async function run(systems: readonly SystemBundle[]): Promise<Engine> {
-  const { world } = rosterWorld(60);
+async function run(
+  systems: readonly SystemBundle[],
+  rosterSize = 60,
+  days = DAYS,
+): Promise<Engine> {
+  const { world } = rosterWorld(rosterSize);
   // A TV deal for the (computer-run) promotion, so its weekly show airs (ECO8-04).
   const added = world.transact('a TV deal', (tx) => {
     const regionIds = [...tx.view.tables.regions.ids()];
@@ -60,7 +64,7 @@ async function run(systems: readonly SystemBundle[]): Promise<Engine> {
     },
     systems: withMyShowsRun([...systems, cardEveryShowSystem]),
   });
-  const advanced = await engine.advanceDays({ maxDays: DAYS });
+  const advanced = await engine.advanceDays({ maxDays: days });
   expect(advanced.failures).toEqual([]);
   return engine;
 }
@@ -111,6 +115,8 @@ describe('history.rollUp', () => {
       expect(rolled.employments).toEqual(kept.employments);
       expect(rolled.titles).toEqual(kept.titles);
       expect(rolled.titleReigns).toEqual(kept.titleReigns);
+      // Division records (RNK-01) are never rolled up.
+      expect(rolled.matchRecords).toEqual(kept.matchRecords);
       // Aftermaths before the window keep only the show region's change, which Recent form reads.
       const showRegionOnly = (rows: SerializedTables['aftermaths']) =>
         rows.map((row) => {
@@ -167,6 +173,15 @@ describe('history.rollUp', () => {
     },
   );
 
+  // The roll-up keeps each worker's newest 10 matches, so this needs a small roster and more than
+  // 10 weekly shows before any match can go.
+  it('keeps division records after their matches are deleted', async () => {
+    const engine = await run(defaultSystems, 8, 140);
+    const { tables } = engine.exportState().world;
+    const segmentIds = new Set(tables.segments.map((segment) => segment.id));
+    expect(tables.matchRecords.some((row) => !segmentIds.has(row.segmentId))).toBe(true);
+  });
+
   it('keeps only the window in detail, summarises older shows and still loads', async () => {
     const engine = await run(defaultSystems);
     const state = engine.exportState();
@@ -188,11 +203,6 @@ describe('history.rollUp', () => {
     for (const promotion of tables.promotions) {
       expect(promotion.ledgerMonths.length, promotion.id).toBeGreaterThan(0);
     }
-    // Division records (RNK-01) are never rolled up: rows stay after their segments are deleted.
-    const segmentIds = new Set(tables.segments.map((segment) => segment.id));
-    const oldRecords = tables.matchRecords.filter((row) => compareDates(row.date, from) < 0);
-    expect(oldRecords.length).toBeGreaterThan(0);
-    expect(oldRecords.some((row) => !segmentIds.has(row.segmentId))).toBe(true);
     // Rival airings past the window: only each deal's newest stay (ECO8-04).
     expect(tables.airings.length).toBeGreaterThan(0);
     for (const deal of tables.deals) {

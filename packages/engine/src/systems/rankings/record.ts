@@ -46,11 +46,7 @@ export function sharedDivisionTitleIds(
   const people = personIds.map((personId) => read.tables.people.get(personId));
   const found: TitleId[] = [];
   for (const title of read.tables.titles.values()) {
-    if (
-      title.promotionId !== promotionId ||
-      title.holderCount !== 1 ||
-      title.status !== 'active'
-    ) {
+    if (title.promotionId !== promotionId || title.holderCount !== 1 || title.status !== 'active') {
       continue;
     }
     const both = people.every(
@@ -108,6 +104,8 @@ export function recordsForSegment(
       promotionId,
       segmentId,
       date: instance.date,
+      preShow: segment.preShow,
+      slot: segment.slot,
       seasonId,
       // A no contest was handled above, so the result is a win, loss or draw.
       result: result === 'noContest' ? 'draw' : result,

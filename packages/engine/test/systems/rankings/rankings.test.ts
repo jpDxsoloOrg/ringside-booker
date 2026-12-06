@@ -119,10 +119,7 @@ async function runRecords(matches: readonly Omit<CompletedMatch, 'show'>[]) {
   return { ...built, engine, rows: engine.exportState().world.tables.matchRecords };
 }
 
-function recordsOf(
-  built: Awaited<ReturnType<typeof runRecords>>,
-  personId: PersonId,
-) {
+function recordsOf(built: Awaited<ReturnType<typeof runRecords>>, personId: PersonId) {
   const result = built.engine.query(
     'rankings.divisionRecords',
     { personId, promotionId: built.promotionId },
@@ -155,13 +152,13 @@ describe('match records', () => {
     });
     expect(winner?.divisionTitleIds).not.toContain(cruiser);
 
-    const first = recordsOf(built, ids.people[0] as PersonId);
+    const first = recordsOf(built, ids.people[0]!);
     expect(first.overall.allTime).toMatchObject({ wins: 1, losses: 0, draws: 0 });
     expect(first.overall.season).toMatchObject({ wins: 1, losses: 0, draws: 0 });
     const division = first.divisions.find((row) => row.titleId === heavy);
     expect(division?.allTime).toMatchObject({ wins: 1, losses: 0, draws: 0 });
     expect(division?.allTime.beaten.map((row) => row.opponentId)).toEqual([ids.people[1]]);
-    const second = recordsOf(built, ids.people[1] as PersonId);
+    const second = recordsOf(built, ids.people[1]!);
     expect(second.divisions.find((row) => row.titleId === heavy)?.allTime).toMatchObject({
       wins: 0,
       losses: 1,
@@ -174,12 +171,12 @@ describe('match records', () => {
     for (const row of built.rows) {
       expect(row.divisionTitleIds).toEqual([]);
     }
-    const heavyweight = recordsOf(built, built.ids.people[0] as PersonId);
+    const heavyweight = recordsOf(built, built.ids.people[0]!);
     expect(heavyweight.overall.allTime).toMatchObject({ wins: 1, losses: 0 });
     expect(heavyweight.divisions.find((row) => row.titleId === built.heavy)?.allTime).toMatchObject(
       { wins: 0, losses: 0, draws: 0 },
     );
-    const cruiserweight = recordsOf(built, built.ids.people[2] as PersonId);
+    const cruiserweight = recordsOf(built, built.ids.people[2]!);
     expect(cruiserweight.overall.allTime).toMatchObject({ wins: 0, losses: 1 });
     expect(
       cruiserweight.divisions.find((row) => row.titleId === built.cruiser)?.allTime,
@@ -191,7 +188,11 @@ describe('match records', () => {
       { sides: [[0], [1]], result: 'draw' },
       { sides: [[0], [3]], result: 'noContest' },
     ]);
-    expect(built.rows.map((row) => [row.personId, row.result])).toEqual([
+    // Saved rows are ordered by their (random) ids, so compare them by person.
+    const results = built.rows
+      .map((row) => [row.personId, row.result] as const)
+      .sort(([left], [right]) => left.localeCompare(right));
+    expect(results).toEqual([
       [built.ids.people[0], 'draw'],
       [built.ids.people[1], 'draw'],
     ]);
@@ -199,7 +200,13 @@ describe('match records', () => {
 
   it('skips tag matches, multi-person matches and matches with no result', async () => {
     const built = await runRecords([
-      { sides: [[0, 1], [2, 3]], result: 0 },
+      {
+        sides: [
+          [0, 1],
+          [2, 3],
+        ],
+        result: 0,
+      },
       { sides: [[0], [1], [3]], result: 1 },
       { sides: [[0], [1]], result: null },
     ]);
@@ -217,7 +224,6 @@ describe('match records', () => {
     expect(first.rows.length).toBeGreaterThan(0);
     expect(second.rows).toEqual(first.rows);
   });
-
 });
 
 function row(
@@ -230,8 +236,10 @@ function row(
     id: testId('matchRecord', index),
     personId: testId('person', 1),
     promotionId: testId('promotion', 1),
-    segmentId: testId('segment', index) as SegmentId,
+    segmentId: testId('segment', index),
     date: parseGameDate(date),
+    preShow: false,
+    slot: 0,
     seasonId,
     result,
     opponentId: testId('person', 100 + index),
@@ -274,8 +282,11 @@ describe('summariseRecords', () => {
 
   it('counts a losing streak, and none after a draw or with no matches', () => {
     expect(
-      summariseRecords([row(1, 'win', '2026-01-01'), row(2, 'loss', '2026-01-02'), row(3, 'loss', '2026-01-03')])
-        .streak,
+      summariseRecords([
+        row(1, 'win', '2026-01-01'),
+        row(2, 'loss', '2026-01-02'),
+        row(3, 'loss', '2026-01-03'),
+      ]).streak,
     ).toEqual({ kind: 'loss', count: 2 });
     expect(
       summariseRecords([row(1, 'win', '2026-01-01'), row(2, 'draw', '2026-01-02')]).streak,
@@ -283,12 +294,18 @@ describe('summariseRecords', () => {
     expect(summariseRecords([]).streak).toEqual({ kind: 'none', count: 0 });
   });
 
-  it('orders matches on the same day by the order they were recorded', () => {
+  it('orders matches on the same day by their place on the card, not by id', () => {
+    const at = (index: number, result: MatchRecord['result'], preShow: boolean, slot: number) => ({
+      ...row(index, result, '2026-01-01'),
+      preShow,
+      slot,
+    });
     const summary = summariseRecords([
-      row(1, 'win', '2026-01-01'),
-      row(2, 'loss', '2026-01-01'),
+      at(1, 'loss', false, 2),
+      at(2, 'draw', true, 0),
+      at(3, 'win', false, 0),
     ]);
-    expect(summary.last5.map((entry) => entry.result)).toEqual(['loss', 'win']);
+    expect(summary.last5.map((entry) => entry.result)).toEqual(['loss', 'win', 'draw']);
     expect(summary.streak).toEqual({ kind: 'loss', count: 1 });
   });
 });
@@ -300,20 +317,29 @@ describe('rankings.divisionRecords: season and all-time', () => {
       (left, right) => left.number - right.number,
     );
     expect(current?.status).toBe('active');
-    const personId = built.ids.people[0] as PersonId;
-    const opponentId = built.ids.people[1] as PersonId;
-    const stored = (index: number, result: MatchRecord['result'], seasonId?: string) => ({
-      ...row(index, result, '2026-02-04'),
+    const personId = built.ids.people[0]!;
+    const opponentId = built.ids.people[1]!;
+    const stored = (
+      index: number,
+      result: MatchRecord['result'],
+      seasonId: MatchRecord['seasonId'] = null,
+    ) => ({
+      ...row(index, result, '2026-02-04', seasonId),
       personId,
       promotionId: built.promotionId,
       opponentId,
-      seasonId: (seasonId ?? null) as MatchRecord['seasonId'],
       divisionTitleIds: [built.heavy],
     });
     const inserted = built.world.transact('records', (tx) => {
       tx.insert('matchRecords', { ...stored(1, 'loss', older?.id), id: tx.mintId('matchRecords') });
-      tx.insert('matchRecords', { ...stored(2, 'win', current?.id), id: tx.mintId('matchRecords') });
-      tx.insert('matchRecords', { ...stored(3, 'win', current?.id), id: tx.mintId('matchRecords') });
+      tx.insert('matchRecords', {
+        ...stored(2, 'win', current?.id),
+        id: tx.mintId('matchRecords'),
+      });
+      tx.insert('matchRecords', {
+        ...stored(3, 'win', current?.id),
+        id: tx.mintId('matchRecords'),
+      });
     });
     expect(inserted.ok).toBe(true);
     const engine = createEngine({
@@ -339,7 +365,7 @@ describe('rankings.divisionRecords: season and all-time', () => {
     // Asking for the older season counts only its match.
     const past = engine.query(
       'rankings.divisionRecords',
-      { personId, promotionId: built.promotionId, seasonId: older?.id as never },
+      { personId, promotionId: built.promotionId, seasonId: older?.id },
       OMNISCIENT_VIEWER,
     );
     expect(past.ok && past.data.overall.season).toMatchObject({ wins: 0, losses: 1 });

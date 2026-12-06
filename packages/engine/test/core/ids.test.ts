@@ -31,8 +31,8 @@ function linearCongruentialEntropy(seed: number): IdEntropy {
 const neverExists = (): boolean => false;
 
 describe('ENTITY_KINDS', () => {
-  it('has 36 kinds', () => {
-    expect(ENTITY_KIND_LIST).toHaveLength(36);
+  it('has 37 kinds', () => {
+    expect(ENTITY_KIND_LIST).toHaveLength(37);
   });
 
   it('gives every kind a unique three letter prefix', () => {

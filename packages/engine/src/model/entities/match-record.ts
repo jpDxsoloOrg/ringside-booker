@@ -29,6 +29,9 @@ export const MatchRecordSchema = z.strictObject({
   /** The match. Not a declared ref: the segment may be rolled up while this row stays. */
   segmentId: zId('segment'),
   date: zGameDate,
+  /** Where the match sat on the card, to order matches on the same day. */
+  preShow: z.boolean(),
+  slot: z.number().int().nonnegative(),
   /** The season the match was in; null when the world had no season that day. */
   seasonId: zId('season').nullable(),
   result: z.enum(MATCH_RECORD_RESULTS),
@@ -38,7 +41,7 @@ export const MatchRecordSchema = z.strictObject({
   /** The divisions (singles titles) this match counts for, as stamped on the day. */
   divisionTitleIds: z
     .array(zId('title'))
-    .refine((ids) => !hasDuplicates(ids), { message: 'divisionTitleIds must be unique' }),
+    .refine((ids) => !hasDuplicates(ids), { error: 'divisionTitleIds must be unique' }),
 });
 
 export type MatchRecord = z.infer<typeof MatchRecordSchema>;

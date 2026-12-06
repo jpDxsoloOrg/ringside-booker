@@ -559,6 +559,29 @@ function addTinyHistory(context: BuildContext): void {
   };
   aftermathOf(0, 'win', [50, 51.5], [10, 15]);
   aftermathOf(1, 'loss', [45, 44.5], [5, 0]);
+
+  // The title match's division records (RNK-01): one row for each competitor.
+  const singlesTitle = tx.view.tables.titles.values().find((title) => title.holderCount === 1);
+  const season = tx.view.tables.seasons.values().find((row) => row.status === 'active');
+  const titleId = required(singlesTitle, 'singles title').id;
+  const recordOf = (index: number, opponent: number, result: 'win' | 'loss') => {
+    context.insert('matchRecords', {
+      id: sequence.id('matchRecord'),
+      personId: person(index),
+      promotionId: promotionA,
+      segmentId: mainEvent.id,
+      date: TINY_WORLD_SHOW_DATE,
+      preShow: mainEvent.preShow,
+      slot: mainEvent.slot,
+      seasonId: required(season, 'active season').id,
+      result,
+      opponentId: person(opponent),
+      titleId,
+      divisionTitleIds: [titleId],
+    });
+  };
+  recordOf(0, 1, 'win');
+  recordOf(1, 0, 'loss');
 }
 
 type DeepPartialLedger = Parameters<typeof aLedgerEntry>[0];

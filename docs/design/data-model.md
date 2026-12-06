@@ -1657,18 +1657,19 @@ One row per competitor per completed singles match, written on `segment.complete
 `rankings`, subscription `rankings.recordMatch`). Every promotion's matches are recorded, rivals
 included. Imported and new worlds start with no rows (0-0); nothing is seeded.
 
-| Field              | Type                    | Notes                                                                                 |
-| ------------------ | ----------------------- | ------------------------------------------------------------------------------------- |
-| `id`               | `MatchRecordId`         |                                                                                       |
-| `personId`         | `PersonId`              | the competitor this row is for                                                        |
-| `promotionId`      | `PromotionId`           | the promotion that ran the show                                                       |
-| `segmentId`        | `SegmentId`             | plain id, **not** a declared ref: the segment may be rolled up while the row stays   |
-| `date`             | `GameDate`              | the show's date                                                                       |
-| `seasonId`         | `SeasonId \| null`      | the season covering `date` (else the active one); null when the world has no seasons |
-| `result`           | `win \| loss \| draw`   | for `personId`                                                                        |
-| `opponentId`       | `PersonId`              |                                                                                       |
-| `titleId`          | `TitleId \| null`       | the title the match was for                                                           |
-| `divisionTitleIds` | `TitleId[]`             | stamped on the day: see below                                                         |
+| Field              | Type                  | Notes                                                                                |
+| ------------------ | --------------------- | ------------------------------------------------------------------------------------ |
+| `id`               | `MatchRecordId`       |                                                                                      |
+| `personId`         | `PersonId`            | the competitor this row is for                                                       |
+| `promotionId`      | `PromotionId`         | the promotion that ran the show                                                      |
+| `segmentId`        | `SegmentId`           | plain id, **not** a declared ref: the segment may be rolled up while the row stays   |
+| `date`             | `GameDate`            | the show's date                                                                      |
+| `preShow`, `slot`  | `boolean`, `number`   | the match's place on the card                                                        |
+| `seasonId`         | `SeasonId \| null`    | the season covering `date` (else the active one); null when the world has no seasons |
+| `result`           | `win \| loss \| draw` | for `personId`                                                                       |
+| `opponentId`       | `PersonId`            |                                                                                      |
+| `titleId`          | `TitleId \| null`     | the title the match was for                                                          |
+| `divisionTitleIds` | `TitleId[]`           | stamped on the day: see below                                                        |
 
 What is recorded:
 
@@ -1694,5 +1695,6 @@ need trimming, that is a decision for the director, not a roll-up rule.
 and per division, each for "this season" (the active season unless `seasonId` is given) and
 all-time. A record is wins, losses, draws, the current streak (`win`, `loss` or `none`, with a
 count; a draw ends a streak), the last 5 results newest first and every win (who they beat, when).
-Newest is by date, then by row id. A division is listed when the wrestler has a result stamped in
+Newest is by date, then by place on the card (the pre-show first, then by slot), then by row id
+(ids are random, so that last step only makes the order stable). A division is listed when the wrestler has a result stamped in
 it, or when it is an active singles title they are eligible for now.

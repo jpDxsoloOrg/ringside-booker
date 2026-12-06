@@ -2,9 +2,9 @@
  * Working a record out from match rows (RNK-01). Pure: give it a person's rows, get W/L/D, the
  * current streak, the last 5 results and who they beat.
  *
- * Order is newest first: later date, then later row id (ids are minted in the order matches were
- * recorded, so the same day's matches keep their card order). A draw ends a streak and counts as
- * neither a win nor a loss.
+ * Order is newest first: later date, then later on the card (the pre-show comes first, then by
+ * slot). Row ids are random, so they only break what is left, to keep the order stable. A draw
+ * ends a streak and counts as neither a win nor a loss.
  */
 
 import type { GameDate } from '../../core/date';
@@ -41,24 +41,26 @@ export interface RecordSummary {
   readonly beaten: readonly RecordResultRow[];
 }
 
+type RecordPlace = DeepReadonly<Pick<MatchRecord, 'id' | 'date' | 'preShow' | 'slot'>>;
+
 /** Newest first. */
-export function compareNewestFirst(
-  left: DeepReadonly<Pick<MatchRecord, 'id' | 'date'>>,
-  right: DeepReadonly<Pick<MatchRecord, 'id' | 'date'>>,
-): number {
-  return compareDates(right.date, left.date) || compareIds(right.id, left.id);
+export function compareNewestFirst(left: RecordPlace, right: RecordPlace): number {
+  return (
+    compareDates(right.date, left.date) ||
+    Number(left.preShow) - Number(right.preShow) ||
+    right.slot - left.slot ||
+    compareIds(right.id, left.id)
+  );
 }
 
 export function summariseRecords(rows: readonly DeepReadonly<MatchRecord>[]): RecordSummary {
   const newest = [...rows].sort(compareNewestFirst);
-  const results = newest.map(
-    (row): RecordResultRow => ({
-      segmentId: row.segmentId,
-      date: row.date,
-      result: row.result,
-      opponentId: row.opponentId,
-    }),
-  );
+  const results = newest.map((row): RecordResultRow => ({
+    segmentId: row.segmentId,
+    date: row.date,
+    result: row.result,
+    opponentId: row.opponentId,
+  }));
   const count = (result: MatchRecordResult): number =>
     results.filter((row) => row.result === result).length;
 
