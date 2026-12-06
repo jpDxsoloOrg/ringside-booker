@@ -1140,6 +1140,40 @@ export {
   SEGMENT_FINISH_ISSUE_CODES,
 } from './systems/match/index';
 
+// Match options (MTCH7-01): stipulations, production notes and match plans, their readers, check,
+// effect chips and the `match.options` query. See docs/design/match-options.md.
+export type {
+  EffectChip,
+  EffectChipLabel,
+  MatchOptionsResult,
+  NoteEntry,
+  NoteOption,
+  OptionCatalogIssue,
+  PlanEntry,
+  PlanOption,
+  PlanRequirement,
+  PlanRequirementKind,
+  PlanStat,
+  StipulationEntry,
+  StipulationOption,
+  StipulationTag,
+} from './systems/match/index';
+export {
+  checkOptionCatalogs,
+  EFFECT_CHIP_LABELS,
+  effectChipsOf,
+  NO_OPTION_CATALOGS_MESSAGE,
+  NoteEntrySchema,
+  OPTION_CATALOG_ISSUE_CODES,
+  OPTION_LIMITS,
+  PLAN_REQUIREMENT_KINDS,
+  PLAN_STATS,
+  PlanEntrySchema,
+  STIPULATION_TAGS,
+  StipulationEntrySchema,
+} from './systems/match/index';
+export { noteOf, notesOf, planOf, plansOf, stipulationOf, stipulationsOf } from './model/catalogs';
+
 // The rating pipeline (MTCH1-05): `rateSegment`, the rater registry, rating modifiers and their
 // stages, the rating policy door (D-01, neutral by default), segment warnings and the
 // stored-segment adapter. See docs/design/match-rating.md#pipeline-and-seams.

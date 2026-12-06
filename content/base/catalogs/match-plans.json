@@ -1,0 +1,170 @@
+[
+  {
+    "key": "technical-showcase",
+    "name": "Technical Showcase",
+    "summary": "Two skilled workers trade holds and counters. Suits the long, patient slot, and technicians shine.",
+    "statWeights": { "ringwork": 1.5, "psychology": 1.5, "stamina": 1 },
+    "requirements": [
+      {
+        "kind": "styles",
+        "label": "Technicians or grapplers in the ring",
+        "missedFactor": 1,
+        "metFactor": 1.1,
+        "anyOf": ["technician", "grappler"],
+        "minCount": 1
+      }
+    ],
+    "durationFit": {
+      "best": ["standard", "long"],
+      "poorFactor": 0.85,
+      "poorLabel": "poor fit for a short slot"
+    },
+    "promotionStyleFit": { "technical": 1.1, "hardcore": 0.8 },
+    "reuse": { "lookbackShows": 3 }
+  },
+  {
+    "key": "sprint",
+    "name": "Sprint",
+    "summary": "Fast, athletic and frantic from the first bell. Wants a short or standard slot.",
+    "statWeights": { "athleticism": 1.4, "stamina": 1.2, "ringwork": 1.1 },
+    "durationFit": {
+      "best": ["short", "standard"],
+      "poorFactor": 0.7,
+      "poorLabel": "poor fit for a long slot"
+    },
+    "risk": { "injury": 1.1, "fatigue": 1, "wear": 1 },
+    "reuse": { "lookbackShows": 2 }
+  },
+  {
+    "key": "hoss-fight",
+    "name": "Hoss Fight",
+    "summary": "Big people hit each other very hard. Needs real heavyweights, and wears the body down.",
+    "statWeights": { "stamina": 1.3, "presence": 1.3, "ringwork": 0.8 },
+    "requirements": [
+      {
+        "kind": "heavyweights",
+        "label": "A heavyweight of 115 kg or more",
+        "missedFactor": 0.65,
+        "minWeightKg": 115
+      }
+    ],
+    "promotionStyleFit": { "hardHitting": 1.15 },
+    "risk": { "injury": 1.1, "fatigue": 1, "wear": 1.1 },
+    "reuse": { "lookbackShows": 3 }
+  },
+  {
+    "key": "size-mismatch",
+    "name": "Size Mismatch",
+    "summary": "A small underdog against a much bigger opponent. The story only works if the gap is real.",
+    "statWeights": { "psychology": 1.4, "presence": 1.3, "stamina": 1.1 },
+    "requirements": [
+      {
+        "kind": "sizeGap",
+        "label": "A gap of 20 cm in height or 40 kg in weight",
+        "missedFactor": 0.6,
+        "minHeightGapCm": 20,
+        "minWeightGapKg": 40
+      }
+    ],
+    "reuse": { "lookbackShows": 4 }
+  },
+  {
+    "key": "passing-the-torch",
+    "name": "Passing the Torch",
+    "summary": "A veteran hands the spotlight to a rising star. Needs a clear gap in push and in age.",
+    "statWeights": { "psychology": 1.4, "presence": 1.2, "charisma": 1 },
+    "requirements": [
+      {
+        "kind": "pushGap",
+        "label": "Two steps apart on the card",
+        "missedFactor": 0.7,
+        "minSteps": 2
+      },
+      {
+        "kind": "ageGap",
+        "label": "At least 8 years apart in age",
+        "missedFactor": 0.8,
+        "minYears": 8
+      }
+    ],
+    "reuse": { "lookbackShows": 6 }
+  },
+  {
+    "key": "squash",
+    "name": "Squash",
+    "summary": "A star wins quickly and decisively over a much lesser opponent. Short slots only.",
+    "statWeights": { "presence": 1.4, "athleticism": 1, "ringwork": 0.8 },
+    "requirements": [
+      {
+        "kind": "pushGap",
+        "label": "Two steps apart on the card",
+        "missedFactor": 0.6,
+        "minSteps": 2
+      }
+    ],
+    "durationFit": {
+      "best": ["short"],
+      "poorFactor": 0.6,
+      "poorLabel": "poor fit for a long slot"
+    },
+    "reuse": { "lookbackShows": 2 }
+  },
+  {
+    "key": "comedy",
+    "name": "Comedy",
+    "summary": "A match played for laughs. The right workers love it and the wrong ones hate it.",
+    "statWeights": { "charisma": 1.6, "presence": 1.1, "psychology": 0.8 },
+    "traitReactions": [
+      { "traitKey": "lovesComedy", "reaction": "loves" },
+      { "traitKey": "refusesComedy", "reaction": "refuses" }
+    ],
+    "promotionStyleFit": { "entertainment": 1.25, "technical": 0.8, "hardHitting": 0.8 },
+    "reuse": { "lookbackShows": 3 }
+  },
+  {
+    "key": "blood-feud",
+    "name": "Blood Feud",
+    "summary": "A personal grudge settled in the ring. Only works if the two have met recently, and it costs the body.",
+    "statWeights": { "psychology": 1.4, "stamina": 1.3, "charisma": 1.1 },
+    "requirements": [
+      {
+        "kind": "history",
+        "label": "The two sides met in the last 4 shows",
+        "missedFactor": 0.75,
+        "recentShows": 4
+      }
+    ],
+    "risk": { "injury": 1.3, "fatigue": 1, "wear": 1.15 },
+    "reuse": { "lookbackShows": 5 }
+  },
+  {
+    "key": "spectacle",
+    "name": "Spectacle",
+    "summary": "A showpiece built on big moments and big names. Wants a major spot, stunt or effects, and stars.",
+    "statWeights": { "presence": 1.5, "charisma": 1.2, "athleticism": 1 },
+    "requirements": [
+      {
+        "kind": "notePresent",
+        "label": "A major spot, stunt or special effects",
+        "missedFactor": 0.7,
+        "noteKeys": ["major-spot", "stunt", "effects"]
+      },
+      {
+        "kind": "starPower",
+        "label": "Two stars of popularity 60 or more",
+        "missedFactor": 0.8,
+        "minCount": 2,
+        "minPopularity": 60
+      },
+      {
+        "kind": "distinctStyles",
+        "label": "Three different ring styles in the ring",
+        "missedFactor": 1,
+        "metFactor": 1.05,
+        "minCount": 3
+      }
+    ],
+    "promotionStyleFit": { "entertainment": 1.2 },
+    "reuse": { "lookbackShows": 8 }
+  }
+]

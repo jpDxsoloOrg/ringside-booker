@@ -1,0 +1,56 @@
+[
+  {
+    "key": "major-spot",
+    "name": "Major Spot",
+    "summary": "One or two workers plan a big moment the crowd will remember. Bigger risk for them, bigger reaction.",
+    "crowd": { "add": 3 },
+    "workRate": { "factor": 1, "add": 2 },
+    "spotWorkers": { "min": 1, "max": 2 },
+    "spotRisk": { "injury": 2, "fatigue": 1.6, "wear": 1.5 },
+    "baseCost": 12000,
+    "excludes": ["keep-it-safe"]
+  },
+  {
+    "key": "stunt",
+    "name": "Stunt",
+    "summary": "A planned stunt that needs rigging and rehearsal. It pops the crowd and costs real money.",
+    "crowd": { "add": 4 },
+    "workRate": { "factor": 1, "add": 1 },
+    "baseCost": 35000,
+    "excludes": ["keep-it-safe"]
+  },
+  {
+    "key": "entrance",
+    "name": "Elaborate Entrance",
+    "summary": "A staged entrance with lights, music and a walk the crowd waits for.",
+    "crowd": { "add": 2 },
+    "baseCost": 6000
+  },
+  {
+    "key": "effects",
+    "name": "Special Effects",
+    "summary": "Pyro, smoke and lighting. The crowd loves it, though effects can only add so much.",
+    "crowd": { "add": 4 },
+    "pyroCapped": true,
+    "baseCost": 25000
+  },
+  {
+    "key": "chaotic",
+    "name": "Let It Get Chaotic",
+    "summary": "No script for the middle. The match follows the crowd, which can lift it or run away with it.",
+    "crowd": { "add": 3 },
+    "blendTowardCrowd": 0.4,
+    "longSlotPenalty": 5,
+    "risk": { "injury": 1.2, "fatigue": 1, "wear": 1 },
+    "excludes": ["keep-it-safe"]
+  },
+  {
+    "key": "keep-it-safe",
+    "name": "Keep It Safe",
+    "summary": "Nobody takes a risk they do not have to. Fewer injuries, a slightly flatter match.",
+    "workRate": { "factor": 0.93, "add": 0 },
+    "keepItSafe": true,
+    "risk": { "injury": 0.5, "fatigue": 1, "wear": 1 },
+    "excludes": ["major-spot", "stunt", "chaotic"]
+  }
+]

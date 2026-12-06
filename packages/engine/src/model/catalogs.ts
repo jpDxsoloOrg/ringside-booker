@@ -25,6 +25,12 @@ import { hasDuplicates, zName } from './entities/entity-refinements';
 import { zContentKey } from './primitives';
 import type { WorldView } from './world';
 import { BEAT_STATS } from '../systems/match/angles/beatStats';
+import { NoteCatalogSchema, type NoteEntry } from '../systems/match/catalog/notes';
+import { PlanCatalogSchema, type PlanEntry } from '../systems/match/catalog/plans';
+import {
+  StipulationCatalogSchema,
+  type StipulationEntry,
+} from '../systems/match/catalog/stipulations';
 
 // ---------------------------------------------------------------------------------------------
 // Limits shared with the pack record schemas
@@ -634,6 +640,12 @@ export const CatalogsSchema = z
     beats: BeatCatalogSchema,
     /** MTCH5. Ready-made angles; absent with `beats` on older saves. */
     angleTemplates: AngleTemplateCatalogSchema,
+    /** MTCH7. Stipulations; a save started before match options existed has none of the three. */
+    stipulations: StipulationCatalogSchema,
+    /** MTCH7. Production notes. */
+    productionNotes: NoteCatalogSchema,
+    /** MTCH7. Match plans. */
+    matchPlans: PlanCatalogSchema,
   })
   .partial();
 
@@ -647,6 +659,9 @@ export type BeatGroupDef = z.infer<typeof BeatGroupSchema>;
 export type BeatDef = z.infer<typeof BeatDefSchema>;
 export type AngleTemplateBeat = z.infer<typeof AngleTemplateBeatSchema>;
 export type AngleTemplateDef = z.infer<typeof AngleTemplateDefSchema>;
+export type StipulationDef = StipulationEntry;
+export type NoteDef = NoteEntry;
+export type PlanDef = PlanEntry;
 export type Catalogs = z.infer<typeof CatalogsSchema>;
 export type CatalogName = keyof Catalogs;
 
@@ -706,6 +721,13 @@ type FinishCatalog = z.output<typeof FinishCatalogSchema>;
 type InjuryCatalog = z.output<typeof InjuryCatalogSchema>;
 type BeatCatalog = z.output<typeof BeatCatalogSchema>;
 type AngleTemplateCatalog = z.output<typeof AngleTemplateCatalogSchema>;
+type StipulationCatalog = z.output<typeof StipulationCatalogSchema>;
+type NoteCatalog = z.output<typeof NoteCatalogSchema>;
+type PlanCatalog = z.output<typeof PlanCatalogSchema>;
+
+const stipulationCopies = new WeakMap<object, StipulationCatalog>();
+const noteCopies = new WeakMap<object, NoteCatalog>();
+const planCopies = new WeakMap<object, PlanCatalog>();
 
 const matchTypeCopies = new WeakMap<object, MatchTypeCatalog>();
 const angleTypeCopies = new WeakMap<object, AngleTypeCatalog>();
@@ -908,6 +930,64 @@ export function angleTemplateOf(
   key: ContentKey | string,
 ): AngleTemplateDef | undefined {
   return entryOf(angleTemplateCatalog(read), key);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Match options (MTCH7-01): stipulations, production notes and match plans.
+
+/** Every stipulation, by key. Empty without a catalog. Stipulations are never hidden. */
+export function stipulationsOf(read: CatalogReader): readonly StipulationEntry[] {
+  const catalog = frozenCatalog(
+    stipulationCopies,
+    StipulationCatalogSchema,
+    read.meta.catalogs.stipulations,
+  );
+  if (catalog === undefined) {
+    return [];
+  }
+  return Object.values(catalog).sort((left, right) => compareText(left.key, right.key));
+}
+
+/** One stipulation by content key (`stipulation.hardcore`), or undefined. */
+export function stipulationOf(
+  read: CatalogReader,
+  key: ContentKey | string,
+): StipulationEntry | undefined {
+  return entryOf(
+    frozenCatalog(stipulationCopies, StipulationCatalogSchema, read.meta.catalogs.stipulations),
+    key,
+  );
+}
+
+/** Every production note, by key. Empty without a catalog. */
+export function notesOf(read: CatalogReader): readonly NoteEntry[] {
+  const catalog = frozenCatalog(noteCopies, NoteCatalogSchema, read.meta.catalogs.productionNotes);
+  if (catalog === undefined) {
+    return [];
+  }
+  return Object.values(catalog).sort((left, right) => compareText(left.key, right.key));
+}
+
+/** One production note by content key (`note.major-spot`), or undefined. */
+export function noteOf(read: CatalogReader, key: ContentKey | string): NoteEntry | undefined {
+  return entryOf(
+    frozenCatalog(noteCopies, NoteCatalogSchema, read.meta.catalogs.productionNotes),
+    key,
+  );
+}
+
+/** Every match plan, by key. Empty without a catalog. */
+export function plansOf(read: CatalogReader): readonly PlanEntry[] {
+  const catalog = frozenCatalog(planCopies, PlanCatalogSchema, read.meta.catalogs.matchPlans);
+  if (catalog === undefined) {
+    return [];
+  }
+  return Object.values(catalog).sort((left, right) => compareText(left.key, right.key));
+}
+
+/** One match plan by content key (`plan.sprint`), or undefined. */
+export function planOf(read: CatalogReader, key: ContentKey | string): PlanEntry | undefined {
+  return entryOf(frozenCatalog(planCopies, PlanCatalogSchema, read.meta.catalogs.matchPlans), key);
 }
 
 /** True when an angle of `angleType` may use the beat `beatKey`; no `beatKeys` list allows all. */

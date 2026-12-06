@@ -1,0 +1,169 @@
+[
+  {
+    "key": "no-dq",
+    "name": "No Disqualification",
+    "summary": "Rule-breaking is allowed and nobody can be counted out. The crowd likes the edge, and people get hurt a little more often.",
+    "tags": ["hardcore"],
+    "crowd": { "factor": 1.03, "add": 0 },
+    "risk": { "injury": 1.2, "fatigue": 1, "wear": 1 },
+    "finishRules": { "denyCategories": ["disqualification", "countOut"] }
+  },
+  {
+    "key": "hardcore",
+    "name": "Hardcore",
+    "summary": "Weapons are legal and the match goes anywhere. Brawlers thrive; technical workers just get through it.",
+    "tags": ["hardcore", "weapons"],
+    "crowd": { "factor": 1.06, "add": 0 },
+    "workRate": { "factor": 0.97, "add": 0 },
+    "risk": { "injury": 1.5, "fatigue": 1.2, "wear": 1.3 },
+    "styleFit": { "favoured": ["brawler", "hardcore"], "disfavoured": ["technician", "highFlyer"] },
+    "traitReactions": [
+      { "traitKey": "lovesHardcore", "reaction": "loves" },
+      { "traitKey": "refusesHardcore", "reaction": "refuses" }
+    ],
+    "promotionStyleFit": { "hardcore": 1.5, "hardHitting": 1.2, "technical": 0.5, "entertainment": 0.8 },
+    "finishRules": { "denyCategories": ["disqualification", "countOut"] }
+  },
+  {
+    "key": "street-fight",
+    "name": "Street Fight",
+    "summary": "No ropes, no rules, and anything within reach is a weapon. A rougher, shorter-tempered hardcore match.",
+    "tags": ["hardcore", "weapons"],
+    "crowd": { "factor": 1.05, "add": 0 },
+    "workRate": { "factor": 0.98, "add": 0 },
+    "risk": { "injury": 1.3, "fatigue": 1.1, "wear": 1.2 },
+    "styleFit": { "favoured": ["brawler", "hardcore"], "disfavoured": [] },
+    "traitReactions": [
+      { "traitKey": "lovesHardcore", "reaction": "loves" },
+      { "traitKey": "refusesHardcore", "reaction": "refuses" }
+    ],
+    "promotionStyleFit": { "hardcore": 1.3, "hardHitting": 1.1 },
+    "finishRules": { "denyCategories": ["disqualification", "countOut"] }
+  },
+  {
+    "key": "falls-count-anywhere",
+    "name": "Falls Count Anywhere",
+    "summary": "A pinfall or submission wins wherever it happens, so the fight spills through the building.",
+    "tags": ["hardcore"],
+    "crowd": { "factor": 1.04, "add": 0 },
+    "risk": { "injury": 1.2, "fatigue": 1.2, "wear": 1.1 },
+    "styleFit": { "favoured": ["brawler", "hardcore"], "disfavoured": [] },
+    "finishRules": { "denyCategories": ["countOut"] }
+  },
+  {
+    "key": "steel-cage",
+    "name": "Steel Cage",
+    "summary": "A steel cage walls the ring in. Nobody leaves early, and the walls are part of the match. Two sides only.",
+    "tags": ["spectacle"],
+    "crowd": { "factor": 1.05, "add": 1 },
+    "risk": { "injury": 1.4, "fatigue": 1.1, "wear": 1.3 },
+    "styleFit": { "favoured": ["powerhouse", "brawler"], "disfavoured": [] },
+    "eligibility": { "maxSides": 2 },
+    "finishRules": { "denyCategories": ["countOut", "disqualification"] },
+    "excludes": ["elimination-cage"]
+  },
+  {
+    "key": "ladder",
+    "name": "Ladder",
+    "summary": "Climb the ladder to win. Built around big moments, and hard on the body.",
+    "tags": ["spectacle", "weapons"],
+    "crowd": { "factor": 1.07, "add": 1 },
+    "risk": { "injury": 1.8, "fatigue": 1.3, "wear": 1 },
+    "styleFit": { "favoured": ["highFlyer"], "disfavoured": [] },
+    "expectsNotes": ["major-spot", "stunt"]
+  },
+  {
+    "key": "tables",
+    "name": "Tables",
+    "summary": "Put your opponent through a table to win. Crowd-pleasing and punishing.",
+    "tags": ["spectacle", "weapons"],
+    "crowd": { "factor": 1.04, "add": 0 },
+    "workRate": { "factor": 1, "add": 1 },
+    "risk": { "injury": 1.4, "fatigue": 1, "wear": 1.2 },
+    "styleFit": { "favoured": ["brawler", "hardcore"], "disfavoured": [] }
+  },
+  {
+    "key": "last-one-standing",
+    "name": "Last One Standing",
+    "summary": "Knock your opponent down and they must not beat the ten count. Long on punishment, built around a big finish.",
+    "tags": ["endurance", "hardcore"],
+    "risk": { "injury": 1, "fatigue": 1.3, "wear": 1 },
+    "styleFit": { "favoured": ["brawler", "powerhouse"], "disfavoured": [] },
+    "expectsNotes": ["major-spot"]
+  },
+  {
+    "key": "submission-rules",
+    "name": "Submission Match",
+    "summary": "Only a submission or a knockout can win. Technical workers get to show what they have.",
+    "tags": ["technical"],
+    "workRate": { "factor": 1.03, "add": 0 },
+    "styleFit": { "favoured": ["technician", "grappler"], "disfavoured": [] },
+    "promotionStyleFit": { "technical": 1.2 },
+    "finishRules": { "requireMethodKeys": ["submission"] }
+  },
+  {
+    "key": "first-blood",
+    "name": "First Blood",
+    "summary": "The first person to bleed loses. A short, nasty brawl for up to four competitors.",
+    "tags": ["hardcore"],
+    "crowd": { "factor": 1.02, "add": 0 },
+    "risk": { "injury": 1.3, "fatigue": 1, "wear": 1 },
+    "eligibility": { "maxCompetitors": 4 }
+  },
+  {
+    "key": "endurance",
+    "name": "Endurance Match",
+    "summary": "A long, grinding contest between two sides that tests stamina as much as skill.",
+    "tags": ["endurance"],
+    "workRate": { "factor": 1.04, "add": 0 },
+    "durationShift": 1,
+    "risk": { "injury": 1, "fatigue": 1.5, "wear": 1 },
+    "eligibility": { "minSides": 2, "maxSides": 2 }
+  },
+  {
+    "key": "best-of-three-falls",
+    "name": "Best of Three Falls",
+    "summary": "The first side to win two falls wins the match. Takes longer and tires everyone out.",
+    "tags": ["endurance"],
+    "durationShift": 1,
+    "risk": { "injury": 1, "fatigue": 1.25, "wear": 1 },
+    "eligibility": { "matchTypeKeys": ["singles", "tag-team", "trios"] }
+  },
+  {
+    "key": "quickfire",
+    "name": "Quickfire",
+    "summary": "A fast, short match with no room to rest. Everyone ends the night less tired.",
+    "durationShift": -1,
+    "risk": { "injury": 1, "fatigue": 0.8, "wear": 1 }
+  },
+  {
+    "key": "lumberjack",
+    "name": "Lumberjack",
+    "summary": "A ring of workers surrounds the match, so nobody escapes the ring for long.",
+    "tags": ["spectacle"],
+    "crowd": { "factor": 1.03, "add": 0 },
+    "finishRules": { "denyCategories": ["countOut"] }
+  },
+  {
+    "key": "fun-house",
+    "name": "Fun House Match",
+    "summary": "A silly, over-the-top match with props and gags. The right workers love it; the wrong ones hate it.",
+    "tags": ["comedy"],
+    "crowd": { "factor": 1.05, "add": 0 },
+    "workRate": { "factor": 0.92, "add": 0 },
+    "traitReactions": [
+      { "traitKey": "lovesComedy", "reaction": "loves" },
+      { "traitKey": "refusesComedy", "reaction": "refuses" }
+    ],
+    "promotionStyleFit": { "entertainment": 1.3, "technical": 0.7 }
+  },
+  {
+    "key": "elimination-cage",
+    "name": "Elimination Cage",
+    "summary": "Four or more compete inside a cage and are eliminated one by one. A showcase for the upper card.",
+    "tags": ["spectacle"],
+    "crowd": { "factor": 1.06, "add": 0 },
+    "eligibility": { "minCompetitors": 4, "minPush": "upperCard" },
+    "excludes": ["steel-cage"]
+  }
+]

@@ -22,6 +22,14 @@ import {
   toMatchTypeDef,
   toMethodDef,
 } from '../../src/persistence/packs/records/catalogs';
+import {
+  matchPlanRecord,
+  noteRecord,
+  stipulationRecord,
+  toMatchPlanDef,
+  toNoteDef,
+  toStipulationDef,
+} from '../../src/persistence/packs/records/options';
 
 // `import.meta.dirname` rather than a file URL: in the web app's jsdom tests the module URL is not
 // a file URL.
@@ -72,6 +80,22 @@ function readTestCatalogs(): Catalogs {
       'angle-templates.json',
       (value) => angleTemplateRecord.full.parse(value),
       toAngleTemplateDef,
+    ),
+    // MTCH7-01: the match option catalogs.
+    stipulations: catalogFrom(
+      'stipulations.json',
+      (value) => stipulationRecord.full.parse(value),
+      toStipulationDef,
+    ),
+    productionNotes: catalogFrom(
+      'notes.json',
+      (value) => noteRecord.full.parse(value),
+      toNoteDef,
+    ),
+    matchPlans: catalogFrom(
+      'match-plans.json',
+      (value) => matchPlanRecord.full.parse(value),
+      toMatchPlanDef,
     ),
   };
 }

@@ -33,6 +33,7 @@ import type {
   TraitIncidenceRecord,
 } from './records/generation';
 import type { InjuryKindRecord } from './records/health';
+import type { MatchPlanRecord, NoteRecord, StipulationRecord } from './records/options';
 import type { CountryNameMixRecord, NameCultureRecord, RingNameWordsRecord } from './records/names';
 
 export interface ContentLibrary {
@@ -58,6 +59,10 @@ export interface ContentLibrary {
   readonly finishes: Readonly<Record<string, FinishRecord>>;
   readonly beats: Readonly<Record<string, BeatRecord>>;
   readonly angleTemplates: Readonly<Record<string, AngleTemplateRecord>>;
+  /** The match option catalogs by pack key (MTCH7): stipulations, production notes, plans. */
+  readonly stipulations: Readonly<Record<string, StipulationRecord>>;
+  readonly productionNotes: Readonly<Record<string, NoteRecord>>;
+  readonly matchPlans: Readonly<Record<string, MatchPlanRecord>>;
   /** The injury catalog by pack key, for tools that list it (WRK6-01). */
   readonly injuryKinds: Readonly<Record<string, InjuryKindRecord>>;
 }
@@ -125,6 +130,9 @@ export function buildContentLibrary(content: MergedContent): ContentLibrary {
     finishes: byKey(records.finish),
     beats: byKey(records.beat),
     angleTemplates: byKey(records.angleTemplate),
+    stipulations: byKey(records.stipulation),
+    productionNotes: byKey(records.productionNote),
+    matchPlans: byKey(records.matchPlan),
     injuryKinds: byKey(records.injuryKind),
   });
 }

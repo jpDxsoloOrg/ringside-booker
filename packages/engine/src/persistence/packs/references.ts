@@ -28,6 +28,11 @@ import {
   matchTypeReferences,
   methodReferences,
 } from './records/catalogs';
+import {
+  matchPlanReferences,
+  productionNoteReferences,
+  stipulationReferences,
+} from './records/options';
 import { continentReferences, countryReferences, regionReferences } from './records/geography';
 import { injuryKindReferences } from './records/health';
 import {
@@ -91,6 +96,9 @@ export const RECORD_REFERENCES = {
   finish: finishReferences,
   beat: beatReferences,
   angleTemplate: angleTemplateReferences,
+  stipulation: stipulationReferences,
+  productionNote: productionNoteReferences,
+  matchPlan: matchPlanReferences,
 } as const satisfies Record<RecordKind, readonly RecordReference[]>;
 
 /** One reference value found in a record, with where it is. */
