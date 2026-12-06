@@ -1646,3 +1646,55 @@ An offer is `{ sides: [TradeSide, TradeSide], adjustments }`: each side is `{ pr
 employmentIds (≤ 5), cash }` (what that side sends), the initiator's first; an adjustment is
 `{ employmentId, pay, lengthMonths }` (null keeps that part). Indexes: `byStatus`,
 `byPromotion` (both sides), `openByEmployment` (contracts in open offers) and `stopping`.
+
+## Rankings
+
+RNK-01: division records for wrestlers.
+
+### Match records (`matchRecords`, `mrc_`)
+
+One row per competitor per completed singles match, written on `segment.completed` (system
+`rankings`, subscription `rankings.recordMatch`). Every promotion's matches are recorded, rivals
+included. Imported and new worlds start with no rows (0-0); nothing is seeded.
+
+| Field              | Type                  | Notes                                                                                |
+| ------------------ | --------------------- | ------------------------------------------------------------------------------------ |
+| `id`               | `MatchRecordId`       |                                                                                      |
+| `personId`         | `PersonId`            | the competitor this row is for                                                       |
+| `promotionId`      | `PromotionId`         | the promotion that ran the show                                                      |
+| `segmentId`        | `SegmentId`           | plain id, **not** a declared ref: the segment may be rolled up while the row stays   |
+| `date`             | `GameDate`            | the show's date                                                                      |
+| `preShow`, `slot`  | `boolean`, `number`   | the match's place on the card                                                        |
+| `seasonId`         | `SeasonId \| null`    | the season covering `date` (else the active one); null when the world has no seasons |
+| `result`           | `win \| loss \| draw` | for `personId`                                                                       |
+| `opponentId`       | `PersonId`            |                                                                                      |
+| `titleId`          | `TitleId \| null`     | the title the match was for                                                          |
+| `divisionTitleIds` | `TitleId[]`           | stamped on the day: see below                                                        |
+
+What is recorded:
+
+- **Singles only:** exactly two sides with one competitor each. Tag and multi-person matches write
+  nothing yet (RNK-07).
+- **Win** is a win for the winning side and a loss for the other. **Draw** is a draw for both.
+  **No contest** (or no outcome) writes no row.
+- **Divisions:** a division is a singles title's `division` (gender plus weight limits). A match
+  counts for every active singles title of the promotion that _both_ competitors were eligible
+  for that day (`isEligibleForTitle`). The title ids are stamped in `divisionTitleIds`, so the
+  result stays in that division even if a weight or a title's limits change later. A match
+  between a cruiserweight and a heavyweight counts overall but in neither weight division.
+
+Indexes: `byPerson`, and unique `bySegmentPerson` (a repeated event cannot count a result
+twice). Refs: `personId`, `opponentId`, `promotionId`, `seasonId`, `titleId`, `divisionTitleIds[]`.
+Saves list the table with a default of `[]`, so older saves load with no records.
+
+**Retention:** these rows are never rolled up (`history/keep.ts` and `history.rollUp` do not touch
+them). They are small, and all-time records need them after the segments are gone. If they ever
+need trimming, that is a decision for the director, not a roll-up rule.
+
+**Query `rankings.divisionRecords`** (`{ personId, promotionId, seasonId? }`): the record overall
+and per division, each for "this season" (the active season unless `seasonId` is given) and
+all-time. A record is wins, losses, draws, the current streak (`win`, `loss` or `none`, with a
+count; a draw ends a streak), the last 5 results newest first and every win (who they beat, when).
+Newest is by date, then by place on the card (the pre-show first, then by slot), then by row id
+(ids are random, so that last step only makes the order stable). A division is listed when the wrestler has a result stamped in
+it, or when it is an active singles title they are eligible for now.

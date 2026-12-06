@@ -7,6 +7,7 @@
  */
 
 import { aftermathsTable } from './entities/aftermath';
+import { matchRecordsTable } from './entities/match-record';
 import { aiDecisionsTable } from './entities/ai-decision';
 import { aiProfilesTable } from './entities/ai-profile';
 import { airingsTable } from './entities/airing';
@@ -93,6 +94,8 @@ export const TABLES = {
   draftPicks: draftPicksTable,
   // TRD-01: trade talks between two promotions.
   trades: tradesTable,
+  // RNK-01: one row per competitor per completed singles match, for division records.
+  matchRecords: matchRecordsTable,
 } as const satisfies TableRegistry;
 
 export type GameTables = typeof TABLES;

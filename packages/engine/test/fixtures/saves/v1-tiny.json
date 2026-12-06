@@ -9,7 +9,7 @@
     "label": "Test save",
     "promotionName": "Test Promotion A",
     "promotionShortName": "TPA",
-    "schemaFingerprint": "c5ae3dd492302461243ea17fad0c7f01",
+    "schemaFingerprint": "caac4caa847e94b25db4bcadc48af9b8",
     "startDate": "2026-01-05",
     "worldName": "Test Tiny World"
   },
@@ -4107,6 +4107,40 @@
                 "days": 7
               }
             }
+          }
+        ],
+        "matchRecords": [
+          {
+            "date": "2026-04-09",
+            "divisionTitleIds": [
+              "tit_0000000001"
+            ],
+            "id": "mrc_0000000001",
+            "opponentId": "per_0000000002",
+            "personId": "per_0000000001",
+            "preShow": false,
+            "promotionId": "pro_0000000001",
+            "result": "win",
+            "seasonId": "sea_0000000002",
+            "segmentId": "seg_0000000003",
+            "slot": 2,
+            "titleId": "tit_0000000001"
+          },
+          {
+            "date": "2026-04-09",
+            "divisionTitleIds": [
+              "tit_0000000001"
+            ],
+            "id": "mrc_0000000002",
+            "opponentId": "per_0000000001",
+            "personId": "per_0000000002",
+            "preShow": false,
+            "promotionId": "pro_0000000001",
+            "result": "loss",
+            "seasonId": "sea_0000000002",
+            "segmentId": "seg_0000000003",
+            "slot": 2,
+            "titleId": "tit_0000000001"
           }
         ],
         "negotiations": [

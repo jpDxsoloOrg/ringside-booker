@@ -130,6 +130,8 @@ const SerializedTablesSchema = z.strictObject({
   draftPicks: z.array(TABLES.draftPicks.schema).default([]),
   // TRD-01. Defaults to empty so saves written before trades existed still load.
   trades: z.array(TABLES.trades.schema).default([]),
+  // RNK-01. Defaults to empty so saves written before division records still load.
+  matchRecords: z.array(TABLES.matchRecords.schema).default([]),
 });
 
 /**
