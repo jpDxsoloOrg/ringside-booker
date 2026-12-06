@@ -25,6 +25,9 @@ import { hasDuplicates, zName } from './entities/entity-refinements';
 import { zContentKey } from './primitives';
 import type { WorldView } from './world';
 import { BEAT_STATS } from '../systems/match/angles/beatStats';
+import { NoteCatalogSchema, type NoteEntry } from './option-catalogs/notes';
+import { PlanCatalogSchema, type PlanEntry } from './option-catalogs/plans';
+import { StipulationCatalogSchema, type StipulationEntry } from './option-catalogs/stipulations';
 
 // ---------------------------------------------------------------------------------------------
 // Limits shared with the pack record schemas
@@ -60,7 +63,7 @@ export function intRangeSchema(low: number, high: number, field: string) {
       max: z.number().int().min(low).max(high),
     })
     .refine((range) => range.max >= range.min, {
-      message: `must be at least ${field}.min`,
+      error: `must be at least ${field}.min`,
       path: ['max'],
     });
 }
@@ -77,7 +80,7 @@ export const matchTypeFactorSchema = z
 /** Ring styles a match type suits, each at most once. May be empty. */
 export const styleAffinitySchema = z
   .array(RingStyleSchema)
-  .refine((styles) => !hasDuplicates(styles), { message: 'Each style may appear only once' });
+  .refine((styles) => !hasDuplicates(styles), { error: 'Each style may appear only once' });
 
 /** The stat mix of an angle type's simple speaker score: each 0..1, and not all 0. */
 export const speakerWeightsSchema = z
@@ -87,7 +90,7 @@ export const speakerWeightsSchema = z
     presence: z.number().min(0).max(1),
   })
   .refine((weights) => weights.mic + weights.charisma + weights.presence > 0, {
-    message: 'mic, charisma and presence must not all be 0',
+    error: 'mic, charisma and presence must not all be 0',
   });
 
 const orderSchema = z.number().int().min(0).max(CATALOG_ORDER_MAX);
@@ -197,12 +200,12 @@ export function refineFinish(finish: FinishShapeForCheck, context: z.RefinementC
 
 /** A finish content key: `finish.<name>`. */
 const finishKeySchema = zContentKey.refine((key) => key.startsWith(`${FINISH_KEY_PREFIX}.`), {
-  message: `must be a finish content key starting with "${FINISH_KEY_PREFIX}."`,
+  error: `must be a finish content key starting with "${FINISH_KEY_PREFIX}."`,
 });
 
 const contentKeyListSchema = z
   .array(zContentKey)
-  .refine((keys) => !hasDuplicates(keys), { message: 'Each key may appear only once' });
+  .refine((keys) => !hasDuplicates(keys), { error: 'Each key may appear only once' });
 
 // ---------------------------------------------------------------------------------------------
 // Injuries (WRK6-01): the kinds of injury a person can pick up. Design: docs/design/data-packs.md,
@@ -240,7 +243,7 @@ export const injurySeverityWeightsSchema = z
     severe: severityWeightSchema,
   })
   .refine((weights) => weights.minor + weights.moderate + weights.severe > 0, {
-    message: 'minor, moderate and severe must not all be 0',
+    error: 'minor, moderate and severe must not all be 0',
   });
 
 /** The cross-field rule an injury kind obeys, shared by the pack record and the runtime entry. */
@@ -259,7 +262,7 @@ export function refineInjuryKind(
 
 /** An injury content key: `injury.<name>`. */
 const injuryKeySchema = zContentKey.refine((key) => key.startsWith(`${INJURY_KEY_PREFIX}.`), {
-  message: `must be an injury content key starting with "${INJURY_KEY_PREFIX}."`,
+  error: `must be an injury content key starting with "${INJURY_KEY_PREFIX}."`,
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -354,12 +357,12 @@ export const CatalogAngleSettingSchema = z.enum(ANGLE_SETTINGS);
 export const talkRoleListSchema = z
   .array(TalkRoleSchema)
   .min(1)
-  .refine((roles) => !hasDuplicates(roles), { message: 'Each role may appear only once' });
+  .refine((roles) => !hasDuplicates(roles), { error: 'Each role may appear only once' });
 /** MTCH5-08: where a beat or an angle type may happen, each setting once. */
 export const angleSettingListSchema = z
   .array(CatalogAngleSettingSchema)
   .min(1)
-  .refine((settings) => !hasDuplicates(settings), { message: 'Each setting may appear only once' });
+  .refine((settings) => !hasDuplicates(settings), { error: 'Each setting may appear only once' });
 export const beatRepetitionGroupSchema = z.enum(BEAT_REPETITION_GROUPS);
 export const angleTemplatePurposeSchema = z.enum(ANGLE_TEMPLATE_PURPOSES);
 export const castTokenSchema = z.enum(CAST_TOKENS);
@@ -379,7 +382,7 @@ export const BeatGroupSchema = z
       .array(BeatStatSchema)
       .min(1)
       .max(BEAT_GROUP_STATS_MAX)
-      .refine((stats) => !hasDuplicates(stats), { message: 'Each stat may appear only once' }),
+      .refine((stats) => !hasDuplicates(stats), { error: 'Each stat may appear only once' }),
     weight: z.number().min(BEAT_GROUP_WEIGHT_MIN).max(BEAT_GROUP_WEIGHT_MAX),
     minPeople: groupPeopleSchema,
     maxPeople: groupPeopleSchema,
@@ -394,7 +397,7 @@ export const BeatGroupSchema = z
     roles: talkRoleListSchema.optional(),
   })
   .refine((group) => group.maxPeople >= group.minPeople, {
-    message: 'must be at least minPeople',
+    error: 'must be at least minPeople',
     path: ['maxPeople'],
   });
 
@@ -403,7 +406,7 @@ export const beatGroupsSchema = z
   .min(BEAT_GROUPS_MIN)
   .max(BEAT_GROUPS_MAX)
   .refine((groups) => groups[0]?.optional !== true, {
-    message: 'the first group cannot be optional',
+    error: 'the first group cannot be optional',
     path: [0, 'optional'],
   });
 
@@ -429,14 +432,14 @@ export function refineAngleTemplateBeats(
 
 /** A beat content key: `beat.<name>`. */
 const beatKeySchema = zContentKey.refine((key) => key.startsWith(`${BEAT_KEY_PREFIX}.`), {
-  message: `must be a beat content key starting with "${BEAT_KEY_PREFIX}."`,
+  error: `must be a beat content key starting with "${BEAT_KEY_PREFIX}."`,
 });
 
 /** An angle template content key: `template.<name>`. */
 const angleTemplateKeySchema = zContentKey.refine(
   (key) => key.startsWith(`${ANGLE_TEMPLATE_KEY_PREFIX}.`),
   {
-    message: `must be an angle template content key starting with "${ANGLE_TEMPLATE_KEY_PREFIX}."`,
+    error: `must be an angle template content key starting with "${ANGLE_TEMPLATE_KEY_PREFIX}."`,
   },
 );
 
@@ -444,7 +447,7 @@ const angleTemplateKeySchema = zContentKey.refine(
 export const beatKeyListSchema = z
   .array(beatKeySchema)
   .min(1)
-  .refine((keys) => !hasDuplicates(keys), { message: 'Each beat may appear only once' });
+  .refine((keys) => !hasDuplicates(keys), { error: 'Each beat may appear only once' });
 
 /** Adds an issue when an angle type lists its beats and leaves out its default beat. */
 export function refineAngleTypeBeats(
@@ -634,6 +637,12 @@ export const CatalogsSchema = z
     beats: BeatCatalogSchema,
     /** MTCH5. Ready-made angles; absent with `beats` on older saves. */
     angleTemplates: AngleTemplateCatalogSchema,
+    /** MTCH7. Stipulations; a save started before match options existed has none of the three. */
+    stipulations: StipulationCatalogSchema,
+    /** MTCH7. Production notes. */
+    productionNotes: NoteCatalogSchema,
+    /** MTCH7. Match plans. */
+    matchPlans: PlanCatalogSchema,
   })
   .partial();
 
@@ -647,6 +656,9 @@ export type BeatGroupDef = z.infer<typeof BeatGroupSchema>;
 export type BeatDef = z.infer<typeof BeatDefSchema>;
 export type AngleTemplateBeat = z.infer<typeof AngleTemplateBeatSchema>;
 export type AngleTemplateDef = z.infer<typeof AngleTemplateDefSchema>;
+export type StipulationDef = StipulationEntry;
+export type NoteDef = NoteEntry;
+export type PlanDef = PlanEntry;
 export type Catalogs = z.infer<typeof CatalogsSchema>;
 export type CatalogName = keyof Catalogs;
 
@@ -706,6 +718,13 @@ type FinishCatalog = z.output<typeof FinishCatalogSchema>;
 type InjuryCatalog = z.output<typeof InjuryCatalogSchema>;
 type BeatCatalog = z.output<typeof BeatCatalogSchema>;
 type AngleTemplateCatalog = z.output<typeof AngleTemplateCatalogSchema>;
+type StipulationCatalog = z.output<typeof StipulationCatalogSchema>;
+type NoteCatalog = z.output<typeof NoteCatalogSchema>;
+type PlanCatalog = z.output<typeof PlanCatalogSchema>;
+
+const stipulationCopies = new WeakMap<object, StipulationCatalog>();
+const noteCopies = new WeakMap<object, NoteCatalog>();
+const planCopies = new WeakMap<object, PlanCatalog>();
 
 const matchTypeCopies = new WeakMap<object, MatchTypeCatalog>();
 const angleTypeCopies = new WeakMap<object, AngleTypeCatalog>();
@@ -908,6 +927,64 @@ export function angleTemplateOf(
   key: ContentKey | string,
 ): AngleTemplateDef | undefined {
   return entryOf(angleTemplateCatalog(read), key);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Match options (MTCH7-01): stipulations, production notes and match plans.
+
+/** Every stipulation, by key. Empty without a catalog. Stipulations are never hidden. */
+export function stipulationsOf(read: CatalogReader): readonly StipulationEntry[] {
+  const catalog = frozenCatalog(
+    stipulationCopies,
+    StipulationCatalogSchema,
+    read.meta.catalogs.stipulations,
+  );
+  if (catalog === undefined) {
+    return [];
+  }
+  return Object.values(catalog).sort((left, right) => compareText(left.key, right.key));
+}
+
+/** One stipulation by content key (`stipulation.hardcore`), or undefined. */
+export function stipulationOf(
+  read: CatalogReader,
+  key: ContentKey | string,
+): StipulationEntry | undefined {
+  return entryOf(
+    frozenCatalog(stipulationCopies, StipulationCatalogSchema, read.meta.catalogs.stipulations),
+    key,
+  );
+}
+
+/** Every production note, by key. Empty without a catalog. */
+export function notesOf(read: CatalogReader): readonly NoteEntry[] {
+  const catalog = frozenCatalog(noteCopies, NoteCatalogSchema, read.meta.catalogs.productionNotes);
+  if (catalog === undefined) {
+    return [];
+  }
+  return Object.values(catalog).sort((left, right) => compareText(left.key, right.key));
+}
+
+/** One production note by content key (`note.major-spot`), or undefined. */
+export function noteOf(read: CatalogReader, key: ContentKey | string): NoteEntry | undefined {
+  return entryOf(
+    frozenCatalog(noteCopies, NoteCatalogSchema, read.meta.catalogs.productionNotes),
+    key,
+  );
+}
+
+/** Every match plan, by key. Empty without a catalog. */
+export function plansOf(read: CatalogReader): readonly PlanEntry[] {
+  const catalog = frozenCatalog(planCopies, PlanCatalogSchema, read.meta.catalogs.matchPlans);
+  if (catalog === undefined) {
+    return [];
+  }
+  return Object.values(catalog).sort((left, right) => compareText(left.key, right.key));
+}
+
+/** One match plan by content key (`plan.sprint`), or undefined. */
+export function planOf(read: CatalogReader, key: ContentKey | string): PlanEntry | undefined {
+  return entryOf(frozenCatalog(planCopies, PlanCatalogSchema, read.meta.catalogs.matchPlans), key);
 }
 
 /** True when an angle of `angleType` may use the beat `beatKey`; no `beatKeys` list allows all. */

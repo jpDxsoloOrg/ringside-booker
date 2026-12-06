@@ -39,7 +39,7 @@ export const SeasonSchema = z
     status: z.enum(SEASON_STATUSES),
   })
   .refine((season) => compareDates(season.endDate, season.startDate) >= 0, {
-    message: 'endDate must not be before startDate',
+    error: 'endDate must not be before startDate',
     path: ['endDate'],
   });
 

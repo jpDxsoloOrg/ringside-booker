@@ -175,7 +175,7 @@ export function previewExtensionIds(): string[] {
 /** Zod schema of the `extensions` field: a plain object; each entry is checked when the query runs. */
 export const zPreviewExtensionArgs = z.custom<PreviewExtensionArgs>(
   (value) => typeof value === 'object' && value !== null && !Array.isArray(value),
-  { message: 'extensions must be an object of extension arguments by id' },
+  { error: 'extensions must be an object of extension arguments by id' },
 );
 
 /**

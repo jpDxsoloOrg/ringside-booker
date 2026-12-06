@@ -46,17 +46,16 @@ export function isPackRef(value: unknown): value is PackRef {
 }
 
 export const keySchema = z.custom<PackKey>(isPackKey, {
-  message:
-    'Expected a record key: 1-64 lowercase letters, digits and hyphens, such as "pro-coastal"',
+  error: 'Expected a record key: 1-64 lowercase letters, digits and hyphens, such as "pro-coastal"',
 });
 
 export const packIdSchema = z.custom<PackId>(isPackId, {
-  message:
+  error:
     'Expected a pack ID: 2-40 lowercase letters, digits and hyphens starting with a letter, such as "base-world"',
 });
 
 export const refSchema = z.custom<PackRef>(isPackRef, {
-  message:
+  error:
     'Expected a reference to a record key ("pro-coastal") or "packId:key"; references never use display names',
 });
 
@@ -135,6 +134,11 @@ export const RECORD_KINDS = [
   // Beats and angle templates (MTCH5): templates refer to angle types and beats.
   'beat',
   'angleTemplate',
+  // Match option catalogs (MTCH7): stipulations, production notes and match plans. They refer to
+  // match types, methods and each other, and never become entities.
+  'stipulation',
+  'productionNote',
+  'matchPlan',
 ] as const;
 
 export const RecordKindSchema = z.enum(RECORD_KINDS);

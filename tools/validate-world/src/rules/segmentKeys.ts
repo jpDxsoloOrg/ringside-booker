@@ -21,8 +21,10 @@
 
 import {
   checkFinishCatalog,
+  checkOptionCatalogs,
   checkSegmentContentKeys,
   type FinishCatalogIssue,
+  type OptionCatalogIssue,
   isContentKey,
   packs,
   type GameWorldView,
@@ -183,6 +185,68 @@ function checkFinishes(content: MergedContent): ValidationIssue[] {
   return checkFinishCatalog(catalogs).map((issue) => finishCatalogIssue(content, issue));
 }
 
+/** An option catalog issue, located on the record its key names (by content-key namespace). */
+function optionCatalogIssue(content: MergedContent, issue: OptionCatalogIssue): ValidationIssue {
+  const field = pathSteps(issue.path);
+  const stipulationKey = issue.key.slice(packs.STIPULATION_CONTENT_PREFIX.length + 1);
+  const noteKey = issue.key.slice(packs.NOTE_CONTENT_PREFIX.length + 1);
+  const planKey = issue.key.slice(packs.PLAN_CONTENT_PREFIX.length + 1);
+  if (issue.key.startsWith(`${packs.STIPULATION_CONTENT_PREFIX}.`)) {
+    const merged = content.records.stipulation.get(stipulationKey);
+    if (merged !== undefined) {
+      return recordIssue(
+        'error',
+        'segment-keys',
+        'stipulation',
+        stipulationKey,
+        merged,
+        field,
+        issue.message,
+      );
+    }
+  }
+  if (issue.key.startsWith(`${packs.NOTE_CONTENT_PREFIX}.`)) {
+    const merged = content.records.productionNote.get(noteKey);
+    if (merged !== undefined) {
+      return recordIssue(
+        'error',
+        'segment-keys',
+        'productionNote',
+        noteKey,
+        merged,
+        field,
+        issue.message,
+      );
+    }
+  }
+  if (issue.key.startsWith(`${packs.PLAN_CONTENT_PREFIX}.`)) {
+    const merged = content.records.matchPlan.get(planKey);
+    if (merged !== undefined) {
+      return recordIssue(
+        'error',
+        'segment-keys',
+        'matchPlan',
+        planKey,
+        merged,
+        field,
+        issue.message,
+      );
+    }
+  }
+  return validationError({
+    code: 'segment-keys',
+    packId: content.packs.at(-1)?.id ?? '',
+    path: [issue.key, ...field],
+    message: issue.message,
+  });
+}
+
+/** MTCH7-01: stipulations, production notes and match plans are sound as a set. */
+function checkOptions(content: MergedContent): ValidationIssue[] {
+  const catalogs = packs.catalogsFromRecords(content.records);
+  return checkOptionCatalogs(catalogs).map((issue) => optionCatalogIssue(content, issue));
+}
+
 export const segmentKeys: ContentRule = {
   id: 'segment-keys',
   description:
@@ -194,6 +258,7 @@ export const segmentKeys: ContentRule = {
       ...CATALOG_KINDS.flatMap((kind) => checkUniqueNames(content, kind)),
       ...checkDefaultBeats(content),
       ...checkFinishes(content),
+      ...checkOptions(content),
     ];
   },
 };

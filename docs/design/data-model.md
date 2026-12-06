@@ -907,9 +907,15 @@ Shared fields:
 
 `kind: 'match'` adds:
 
-- `match`: `{ matchTypeKey; stipulationKeys[]; titleIds: TitleId[]; finishKey | null; resultPlan? }`.
+- `match`: `{ matchTypeKey; stipulationKeys[]; noteKeys[]; spotPersonIds: PersonId[]; planKey | null; titleIds: TitleId[]; finishKey | null; resultPlan? }`.
   `finishKey` is the planned finish (`finish.clean`); `null` means "decided on
   the night". See [match-finishes.md](match-finishes.md).
+  `noteKeys` (MTCH7-02) are the production notes the booker gave, in order, at
+  most 6 (`MAX_NOTES_PER_MATCH`); `spotPersonIds` are who takes the big spot,
+  at most 4 (`MAX_SPOT_WORKERS`), each a competitor in this match and none
+  without a note (invariant `spotWorkersCompete`); `planKey` is the match plan
+  or `null`. All three default to empty / `null`, so saves from before MTCH7-02
+  load unchanged. See [match-options.md](match-options.md#where-options-live).
   `resultPlan` (MTCH2-08) is `'auto'` or `'random'` when the booker left the
   result to the night from the Result list, and absent otherwise. It lives
   beside `outcome` rather than in the outcome union, so `outcome` keeps meaning
@@ -1084,6 +1090,8 @@ the rest at write time):
 | `segments.titleFromOtherPromotion`                     | a match's `titleIds` belong to the instance's promotion                                   |
 | `segments.resultBeforeCompletion`                      | `rating` is set only once the instance is `completed`; `outcome` may hold a plan earlier  |
 | `segments.tooFewSides`                                 | a match has competitors on at least two distinct sides                                    |
+| `segments.spotWorkerNotCompeting`                      | every `match.spotPersonIds` entry is a `competitor` participant of that match             |
+| `segments.spotWorkersWithoutNote`                      | `match.spotPersonIds` is empty when `match.noteKeys` is empty                             |
 | `seasons.activeCount` / `seasons.activeNotLatest`      | a non-empty table has exactly one active season, and it has the highest number            |
 | `seasons.numberGap`                                    | season numbers run 1..n                                                                   |
 | `seasons.notContiguous` / `seasons.overlap`            | each season starts the day after the previous one ends                                    |

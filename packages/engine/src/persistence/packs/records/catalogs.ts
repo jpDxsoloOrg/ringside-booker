@@ -95,6 +95,7 @@ import {
   type RecordReference,
 } from '../keys';
 import type { MergedRecords } from '../merge';
+import { optionCatalogsFromRecords } from './options';
 
 /** The content-key namespace of each catalog. */
 export const MATCH_TYPE_CONTENT_PREFIX = 'match';
@@ -144,7 +145,7 @@ const descriptionSchema = z.string().min(1).max(CATALOG_DESCRIPTION_MAX_LENGTH);
 /** A default beat: a content key in the `beat.` namespace. MTCH5 checks that it resolves. */
 const defaultBeatKeySchema = zContentKey.refine(
   (key) => key.startsWith(`${BEAT_CONTENT_PREFIX}.`),
-  { message: `must be a beat content key starting with "${BEAT_CONTENT_PREFIX}."` },
+  { error: `must be a beat content key starting with "${BEAT_CONTENT_PREFIX}."` },
 );
 
 export const matchTypeRecord = defineRecordKind(
@@ -446,7 +447,15 @@ function catalogOf<PackRecord, Def extends { readonly key: ContentKey }>(
 export function catalogsFromRecords(
   records: Pick<
     MergedRecords,
-    'matchType' | 'angleType' | 'method' | 'finish' | 'beat' | 'angleTemplate'
+    | 'matchType'
+    | 'angleType'
+    | 'method'
+    | 'finish'
+    | 'beat'
+    | 'angleTemplate'
+    | 'stipulation'
+    | 'productionNote'
+    | 'matchPlan'
   >,
 ): Catalogs {
   const angleTypes = catalogOf(records.angleType, toAngleTypeDef);
@@ -462,6 +471,8 @@ export function catalogsFromRecords(
     ...(finishes === undefined ? {} : { finishes }),
     ...(beats === undefined ? {} : { beats }),
     ...(angleTemplates === undefined ? {} : { angleTemplates }),
+    // MTCH7: stipulations, production notes and match plans (`records/options.ts`).
+    ...optionCatalogsFromRecords(records),
   };
 }
 

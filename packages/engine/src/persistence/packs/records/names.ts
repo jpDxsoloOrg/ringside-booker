@@ -25,7 +25,7 @@ function weightedNameList(minimum: number) {
     .array(weightedNameSchema)
     .min(minimum)
     .refine((names) => !hasDuplicates(names.map(([name]) => name)), {
-      message: 'Each name may appear only once in a list',
+      error: 'Each name may appear only once in a list',
     });
 }
 
@@ -88,7 +88,7 @@ export const countryNameMixRecord = defineRecordKind(
       )
       .min(1)
       .refine((cultures) => !hasDuplicates(cultures.map((culture) => culture.cultureKey)), {
-        message: 'Each culture may appear only once in a mix',
+        error: 'Each culture may appear only once in a mix',
       }),
   }),
   (mix, context) => {
@@ -143,7 +143,7 @@ const ringNamePatternSchema = z
 
 const wordListSchema = z
   .array(z.string().min(1).max(30))
-  .refine((words) => !hasDuplicates(words), { message: 'Each word may appear only once' });
+  .refine((words) => !hasDuplicates(words), { error: 'Each word may appear only once' });
 
 export const ringNameWordsRecord = defineRecordKind(
   z.strictObject({
@@ -159,7 +159,7 @@ export const ringNameWordsRecord = defineRecordKind(
       .array(z.tuple([ringNamePatternSchema, z.number().int().min(1).max(1000)]))
       .min(1)
       .refine((patterns) => !hasDuplicates(patterns.map(([pattern]) => pattern)), {
-        message: 'Each pattern may appear only once',
+        error: 'Each pattern may appear only once',
       }),
   }),
 );

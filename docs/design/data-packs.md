@@ -677,11 +677,27 @@ left out = everywhere) and a template's `setting` (left out = the ring). A
 template whose angle type or beats can't happen in its setting is a
 `setting-not-allowed` error. See [angle-rating.md](angle-rating.md#settings).
 
+**`stipulation`**, **`productionNote`** and **`matchPlan`** (MTCH7): the rules a
+match is booked under, what the booker asks of it and what it is meant to be,
+in `content/base/catalogs/stipulations.json`, `notes.json` and
+`match-plans.json`, stored as `stipulation.<key>`, `note.<key>` and
+`plan.<key>` in `meta.catalogs.stipulations`, `productionNotes` and
+`matchPlans`. Fields that mean "no change" may be left out of stipulations and
+notes. `expectsNotes` and a note's `excludes` name notes, a stipulation's
+`excludes` names stipulations, `eligibility.matchTypeKeys` names match types,
+`finishRules.requireMethodKeys` names methods and a plan's `notePresent`
+requirement names notes (`noteKeys`), all as references the loader checks. A
+patch replaces a whole top-level field, so changing `crowd.factor` writes the
+whole `crowd`. Effects are typed fields, never strings, and a ring style only
+ever earns a bonus. The fields, the rules and the checks are in
+[match-options.md](match-options.md#catalogs).
+
 `validate:world`'s `segment-keys` rule checks the shipped catalogs: at least
 one visible singles-like match type (`sides.min` 2, `sideSize.min` 1), unique
 names within each catalog, `beat.` default keys, that every stored
 segment's match type, win method and angle type resolves, and that the finish
-catalog passes `checkFinishCatalog`. Its `segment-finishes` rule checks every
+catalog passes `checkFinishCatalog` and the option catalogs pass
+`checkOptionCatalogs`. Its `segment-finishes` rule checks every
 stored match's planned finish, and its `angle-beats` rule checks the angle
 types' beat lists and every stored angle beat.
 

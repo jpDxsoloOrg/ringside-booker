@@ -142,6 +142,9 @@ function addShow(
       match: {
         matchTypeKey: parseContentKey(keys.matchTypeKey),
         stipulationKeys: [],
+        noteKeys: [],
+        spotPersonIds: [],
+        planKey: null,
         titleIds: [],
         finishKey: null,
       },

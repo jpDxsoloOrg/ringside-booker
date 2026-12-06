@@ -89,6 +89,9 @@ async function showNightWorld({
         match: {
           matchTypeKey: parseContentKey('match.singles'),
           stipulationKeys: [],
+          noteKeys: [],
+          spotPersonIds: [],
+          planKey: null,
           titleIds: [],
           finishKey: null,
         },

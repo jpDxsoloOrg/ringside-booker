@@ -40,7 +40,7 @@ export const TitleDivisionSchema = z
       division.minWeightKg === null ||
       division.maxWeightKg === null ||
       division.minWeightKg <= division.maxWeightKg,
-    { message: 'minWeightKg must not be above maxWeightKg', path: ['maxWeightKg'] },
+    { error: 'minWeightKg must not be above maxWeightKg', path: ['maxWeightKg'] },
   );
 
 export const TitleSchema = z
@@ -62,12 +62,12 @@ export const TitleSchema = z
     color: z.string().regex(HEX_COLOR_PATTERN, 'Expected a colour such as #c9a227'),
   })
   .refine((title) => isPresentIff(title.retiredOn, title.status === 'retired'), {
-    message: 'retiredOn is set exactly when status is retired',
+    error: 'retiredOn is set exactly when status is retired',
     path: ['retiredOn'],
   })
   .refine(
     (title) => title.retiredOn === null || compareDates(title.retiredOn, title.introducedOn) >= 0,
-    { message: 'retiredOn must not be before introducedOn', path: ['retiredOn'] },
+    { error: 'retiredOn must not be before introducedOn', path: ['retiredOn'] },
   );
 
 export type TitleDivision = z.infer<typeof TitleDivisionSchema>;

@@ -43,7 +43,7 @@ export const OfferBrandSchema = z.discriminatedUnion('kind', [
 export const OfferExtraSchema = z
   .record(z.string(), z.union([z.string(), z.number()]))
   .refine((extra) => Object.keys(extra).length <= OFFER_EXTRA_MAX_KEYS, {
-    message: `An offer carries at most ${String(OFFER_EXTRA_MAX_KEYS)} extra fields`,
+    error: `An offer carries at most ${String(OFFER_EXTRA_MAX_KEYS)} extra fields`,
   });
 
 export const OfferSchema = z.strictObject({
