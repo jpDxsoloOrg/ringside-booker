@@ -474,6 +474,9 @@ function segmentFields(
       match: {
         matchTypeKey: draft.match.matchTypeKey,
         stipulationKeys: [...draft.match.stipulationKeys],
+        noteKeys: [...draft.match.noteKeys],
+        spotPersonIds: [...draft.match.spotPersonIds],
+        planKey: draft.match.planKey,
         titleIds: [...draft.match.titleIds],
         finishKey: draft.match.finishKey,
         ...(draft.match.resultPlan === undefined ? {} : { resultPlan: draft.match.resultPlan }),

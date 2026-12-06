@@ -38,7 +38,7 @@ export const WeeklyRecurrenceSchema = z.strictObject({
     .array(zWeekday)
     .min(1)
     .max(7)
-    .refine((weekdays) => !hasDuplicates(weekdays), { message: 'weekdays must be unique' }),
+    .refine((weekdays) => !hasDuplicates(weekdays), { error: 'weekdays must be unique' }),
 });
 
 /**
@@ -53,7 +53,7 @@ export const EveryNWeeksRecurrenceSchema = z
     anchor: zGameDate,
   })
   .refine((recurrence) => weekday(recurrence.anchor) === recurrence.weekday, {
-    message: 'anchor must fall on the recurrence weekday',
+    error: 'anchor must fall on the recurrence weekday',
     path: ['anchor'],
   });
 
@@ -79,8 +79,8 @@ export const DatesRecurrenceSchema = z.strictObject({
     .array(zGameDate)
     .min(1)
     .max(MAX_RECURRENCE_DATES)
-    .refine((dates) => !hasDuplicates(dates), { message: 'dates must be unique' })
-    .refine(isStrictlyAscending, { message: 'dates must be sorted, earliest first' }),
+    .refine((dates) => !hasDuplicates(dates), { error: 'dates must be unique' })
+    .refine(isStrictlyAscending, { error: 'dates must be sorted, earliest first' }),
 });
 
 export const RecurrenceSchema = z.discriminatedUnion('kind', [
@@ -159,7 +159,7 @@ export const EventDefinitionSchema = z
     logoRef: zImageRef,
   })
   .refine((definition) => isOpenOrOnOrAfter(definition.activeUntil, definition.activeFrom), {
-    message: 'activeUntil must not be before activeFrom',
+    error: 'activeUntil must not be before activeFrom',
     path: ['activeUntil'],
   });
 

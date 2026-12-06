@@ -907,9 +907,15 @@ Shared fields:
 
 `kind: 'match'` adds:
 
-- `match`: `{ matchTypeKey; stipulationKeys[]; titleIds: TitleId[]; finishKey | null; resultPlan? }`.
+- `match`: `{ matchTypeKey; stipulationKeys[]; noteKeys[]; spotPersonIds: PersonId[]; planKey | null; titleIds: TitleId[]; finishKey | null; resultPlan? }`.
   `finishKey` is the planned finish (`finish.clean`); `null` means "decided on
   the night". See [match-finishes.md](match-finishes.md).
+  `noteKeys` (MTCH7-02) are the production notes the booker gave, in order, at
+  most 6 (`MAX_NOTES_PER_MATCH`); `spotPersonIds` are who takes the big spot,
+  at most 4 (`MAX_SPOT_WORKERS`), each a competitor in this match and none
+  without a note (invariant `spotWorkersCompete`); `planKey` is the match plan
+  or `null`. All three default to empty / `null`, so saves from before MTCH7-02
+  load unchanged. See [match-options.md](match-options.md#where-options-live).
   `resultPlan` (MTCH2-08) is `'auto'` or `'random'` when the booker left the
   result to the night from the Result list, and absent otherwise. It lives
   beside `outcome` rather than in the outcome union, so `outcome` keeps meaning
@@ -1084,6 +1090,8 @@ the rest at write time):
 | `segments.titleFromOtherPromotion`                     | a match's `titleIds` belong to the instance's promotion                                   |
 | `segments.resultBeforeCompletion`                      | `rating` is set only once the instance is `completed`; `outcome` may hold a plan earlier  |
 | `segments.tooFewSides`                                 | a match has competitors on at least two distinct sides                                    |
+| `segments.spotWorkerNotCompeting`                      | every `match.spotPersonIds` entry is a `competitor` participant of that match             |
+| `segments.spotWorkersWithoutNote`                      | `match.spotPersonIds` is empty when `match.noteKeys` is empty                             |
 | `seasons.activeCount` / `seasons.activeNotLatest`      | a non-empty table has exactly one active season, and it has the highest number            |
 | `seasons.numberGap`                                    | season numbers run 1..n                                                                   |
 | `seasons.notContiguous` / `seasons.overlap`            | each season starts the day after the previous one ends                                    |
@@ -1638,3 +1646,55 @@ An offer is `{ sides: [TradeSide, TradeSide], adjustments }`: each side is `{ pr
 employmentIds (≤ 5), cash }` (what that side sends), the initiator's first; an adjustment is
 `{ employmentId, pay, lengthMonths }` (null keeps that part). Indexes: `byStatus`,
 `byPromotion` (both sides), `openByEmployment` (contracts in open offers) and `stopping`.
+
+## Rankings
+
+RNK-01: division records for wrestlers.
+
+### Match records (`matchRecords`, `mrc_`)
+
+One row per competitor per completed singles match, written on `segment.completed` (system
+`rankings`, subscription `rankings.recordMatch`). Every promotion's matches are recorded, rivals
+included. Imported and new worlds start with no rows (0-0); nothing is seeded.
+
+| Field              | Type                  | Notes                                                                                |
+| ------------------ | --------------------- | ------------------------------------------------------------------------------------ |
+| `id`               | `MatchRecordId`       |                                                                                      |
+| `personId`         | `PersonId`            | the competitor this row is for                                                       |
+| `promotionId`      | `PromotionId`         | the promotion that ran the show                                                      |
+| `segmentId`        | `SegmentId`           | plain id, **not** a declared ref: the segment may be rolled up while the row stays   |
+| `date`             | `GameDate`            | the show's date                                                                      |
+| `preShow`, `slot`  | `boolean`, `number`   | the match's place on the card                                                        |
+| `seasonId`         | `SeasonId \| null`    | the season covering `date` (else the active one); null when the world has no seasons |
+| `result`           | `win \| loss \| draw` | for `personId`                                                                       |
+| `opponentId`       | `PersonId`            |                                                                                      |
+| `titleId`          | `TitleId \| null`     | the title the match was for                                                          |
+| `divisionTitleIds` | `TitleId[]`           | stamped on the day: see below                                                        |
+
+What is recorded:
+
+- **Singles only:** exactly two sides with one competitor each. Tag and multi-person matches write
+  nothing yet (RNK-07).
+- **Win** is a win for the winning side and a loss for the other. **Draw** is a draw for both.
+  **No contest** (or no outcome) writes no row.
+- **Divisions:** a division is a singles title's `division` (gender plus weight limits). A match
+  counts for every active singles title of the promotion that _both_ competitors were eligible
+  for that day (`isEligibleForTitle`). The title ids are stamped in `divisionTitleIds`, so the
+  result stays in that division even if a weight or a title's limits change later. A match
+  between a cruiserweight and a heavyweight counts overall but in neither weight division.
+
+Indexes: `byPerson`, and unique `bySegmentPerson` (a repeated event cannot count a result
+twice). Refs: `personId`, `opponentId`, `promotionId`, `seasonId`, `titleId`, `divisionTitleIds[]`.
+Saves list the table with a default of `[]`, so older saves load with no records.
+
+**Retention:** these rows are never rolled up (`history/keep.ts` and `history.rollUp` do not touch
+them). They are small, and all-time records need them after the segments are gone. If they ever
+need trimming, that is a decision for the director, not a roll-up rule.
+
+**Query `rankings.divisionRecords`** (`{ personId, promotionId, seasonId? }`): the record overall
+and per division, each for "this season" (the active season unless `seasonId` is given) and
+all-time. A record is wins, losses, draws, the current streak (`win`, `loss` or `none`, with a
+count; a draw ends a streak), the last 5 results newest first and every win (who they beat, when).
+Newest is by date, then by place on the card (the pre-show first, then by slot), then by row id
+(ids are random, so that last step only makes the order stable). A division is listed when the wrestler has a result stamped in
+it, or when it is an active singles title they are eligible for now.

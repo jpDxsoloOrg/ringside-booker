@@ -84,6 +84,9 @@ export function matchSegment(
       match: {
         matchTypeKey: spec.type.key,
         stipulationKeys: [],
+        noteKeys: [],
+        spotPersonIds: [],
+        planKey: null,
         titleIds: [...(spec.titleIds ?? [])],
         finishKey: null,
       },

@@ -36,6 +36,7 @@ export type {
   TitleReignId,
   VenueId,
   AftermathId,
+  MatchRecordId,
   PromotionSnapshotId,
   AiProfileId,
   AiDecisionId,
@@ -4260,6 +4261,30 @@ export {
   valueDeal as valueTrade,
   wrestlerSay,
 } from './systems/trades/index';
+// Rankings (RNK epic): division records from completed singles matches. See
+// docs/design/data-model.md#match-records-matchrecords-mrc_.
+export {
+  DIVISION_RECORDS_NOT_FOUND,
+  RECORD_LAST_RESULTS,
+  RANKINGS_RECORD_SUBSCRIPTION_ID,
+  rankingsSystem,
+  recordsForSegment,
+  summariseRecords,
+} from './systems/rankings/index';
+export type {
+  DivisionRecordRow,
+  DivisionRecordsArgs,
+  DivisionRecordsResult,
+  RecordSummary,
+  RecordWindows,
+} from './systems/rankings/index';
+export {
+  MATCH_RECORD_RESULTS,
+  MatchRecordSchema,
+  matchRecordsTable,
+  type MatchRecord,
+  type MatchRecordResult,
+} from './model/entities/match-record';
 export type {
   RivalAnswer,
   TradeAnswerView,

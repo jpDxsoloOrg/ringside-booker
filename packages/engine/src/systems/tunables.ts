@@ -50,6 +50,7 @@ import { newsTunables } from './news/tunables';
 import { broadcastTunables } from './broadcast/tunables';
 import { calendarEditorTunables } from './calendar/editor/tunables';
 import { planTunables } from './match/options/planTunables';
+import { noteTunables } from './match/options/noteTunables';
 import { draftTunables } from './draft/tunables';
 import { tradeTunables } from './trades/tunables';
 
@@ -87,6 +88,7 @@ export const ALL_TUNABLES = mergeTunables(
   broadcastTunables,
   calendarEditorTunables,
   planTunables,
+  noteTunables,
   draftTunables,
   tradeTunables,
 );

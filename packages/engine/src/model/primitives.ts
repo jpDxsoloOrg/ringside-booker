@@ -20,28 +20,28 @@ export { zWeekday } from '../core/date';
  */
 export function zId<K extends EntityKind>(kind: K): z.ZodCustom<IdOf<K>, IdOf<K>> {
   return z.custom<IdOf<K>>((value) => isId(kind, value), {
-    message: `Expected a ${kind} ID (${ENTITY_KINDS[kind]}_ followed by 10 base32 characters)`,
+    error: `Expected a ${kind} ID (${ENTITY_KINDS[kind]}_ followed by 10 base32 characters)`,
   });
 }
 
 /** A game date in `YYYY-MM-DD` form, years 1900-2999. */
 export const zGameDate = z.custom<GameDate>(isGameDate, {
-  message: 'Expected a game date in the form YYYY-MM-DD (years 1900-2999)',
+  error: 'Expected a game date in the form YYYY-MM-DD (years 1900-2999)',
 });
 
 /** A calendar month in `YYYY-MM` form, years 1900-2999. */
 export const zYearMonth = z.custom<YearMonth>(isYearMonth, {
-  message: 'Expected a month in the form YYYY-MM (years 1900-2999)',
+  error: 'Expected a month in the form YYYY-MM (years 1900-2999)',
 });
 
 /** An amount of money in integer cents; may be negative. */
 export const zCents = z.custom<Cents>(isCents, {
-  message: 'Expected a whole number of cents',
+  error: 'Expected a whole number of cents',
 });
 
 /** An amount of money in integer cents that is zero or more. */
 export const zNonNegativeCents = z.custom<Cents>((value) => isCents(value) && value >= 0, {
-  message: 'Expected a whole number of cents, zero or more',
+  error: 'Expected a whole number of cents, zero or more',
 });
 
 /** A 0-100 stat, such as a skill or popularity. Fractions are allowed. */
@@ -61,7 +61,7 @@ export const zNonNegativeInt = z.number().int().min(0);
 
 /** A key into a data-pack catalog, such as `finish.pinfall`. */
 export const zContentKey = z.custom<ContentKey>(isContentKey, {
-  message: 'Expected a content key such as "finish.pinfall"',
+  error: 'Expected a content key such as "finish.pinfall"',
 });
 
 /**

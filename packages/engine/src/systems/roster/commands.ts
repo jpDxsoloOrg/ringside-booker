@@ -94,7 +94,7 @@ const SetPushArgsSchema = z
     push: PushSchema,
   })
   .refine((args) => new Set(args.employmentIds).size === args.employmentIds.length, {
-    message: DUPLICATE_EMPLOYMENT_MESSAGE,
+    error: DUPLICATE_EMPLOYMENT_MESSAGE,
     path: ['employmentIds'],
   });
 

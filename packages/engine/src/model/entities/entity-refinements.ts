@@ -39,5 +39,5 @@ export function zName(maxLength: number): z.ZodString {
     .string()
     .min(1)
     .max(maxLength)
-    .refine((value) => value.trim().length > 0, { message: 'Expected visible text' });
+    .refine((value) => value.trim().length > 0, { error: 'Expected visible text' });
 }

@@ -190,12 +190,32 @@ export function aMatch(
     match: {
       matchTypeKey: DEFAULT_MATCH_TYPE_KEY,
       stipulationKeys: [],
+      noteKeys: [],
+      spotPersonIds: [],
+      planKey: null,
       titleIds: [],
       finishKey: null,
     },
     outcome: null,
   };
   return buildRow(MatchSegmentSchema, 'aMatch', defaults, overrides);
+}
+
+/** MTCH7-02: `match` with production notes, and the people taking the big spot (default none). */
+export function withNotes(
+  match: MatchSegment,
+  noteKeys: MatchSegment['match']['noteKeys'],
+  spotPersonIds: MatchSegment['match']['spotPersonIds'] = [],
+): MatchSegment {
+  return { ...match, match: { ...match.match, noteKeys, spotPersonIds } };
+}
+
+/** MTCH7-02: `match` with a match plan. */
+export function withPlan(
+  match: MatchSegment,
+  planKey: MatchSegment['match']['planKey'],
+): MatchSegment {
+  return { ...match, match: { ...match.match, planKey } };
 }
 
 export function anAngle(

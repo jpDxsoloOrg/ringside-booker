@@ -117,6 +117,7 @@ function serialiseTables(tables: SerialisableWorld['tables']): SerializedTables 
     drafts: [...tables.drafts.values()],
     draftPicks: [...tables.draftPicks.values()],
     trades: [...tables.trades.values()],
+    matchRecords: [...tables.matchRecords.values()],
   };
 }
 

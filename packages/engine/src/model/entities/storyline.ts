@@ -112,7 +112,7 @@ export const StorylineSchema = z
       .min(MIN_STORYLINE_MEMBERS)
       .max(MAX_STORYLINE_MEMBERS)
       .refine((members) => !hasDuplicates(members.map((member) => member.personId)), {
-        message: 'a person can be a member only once',
+        error: 'a person can be a member only once',
       }),
     summary: z.string().max(MAX_STORYLINE_SUMMARY_LENGTH),
     /**
@@ -141,22 +141,22 @@ export const StorylineSchema = z
     payoff: StorylinePayoffSchema.nullable().default(null),
   })
   .refine((storyline) => isPresentIff(storyline.endedOn, storyline.status === 'ended'), {
-    message: 'endedOn is set exactly when status is ended',
+    error: 'endedOn is set exactly when status is ended',
     path: ['endedOn'],
   })
   .refine(
     (storyline) =>
       storyline.endedOn === null || compareDates(storyline.endedOn, storyline.startedOn) >= 0,
-    { message: 'endedOn must not be before startedOn', path: ['endedOn'] },
+    { error: 'endedOn must not be before startedOn', path: ['endedOn'] },
   )
   .refine(
     (storyline) =>
       storyline.lastProgressOn === null ||
       compareDates(storyline.lastProgressOn, storyline.startedOn) >= 0,
-    { message: 'lastProgressOn must not be before startedOn', path: ['lastProgressOn'] },
+    { error: 'lastProgressOn must not be before startedOn', path: ['lastProgressOn'] },
   )
   .refine((storyline) => storyline.payoff === null || storyline.status !== 'active', {
-    message: 'payoff is null while the storyline is active',
+    error: 'payoff is null while the storyline is active',
     path: ['payoff'],
   })
   .refine(
@@ -164,7 +164,7 @@ export const StorylineSchema = z
       storyline.progressTotals.matches + storyline.progressTotals.angles ===
       storyline.progressTotals.segments,
     {
-      message: 'progressTotals.matches and angles add up to segments',
+      error: 'progressTotals.matches and angles add up to segments',
       path: ['progressTotals'],
     },
   )
@@ -174,7 +174,7 @@ export const StorylineSchema = z
         const previous = storyline.progress[index - 1];
         return previous === undefined || compareDates(previous.date, entry.date) <= 0;
       }),
-    { message: 'progress dates must not go backwards', path: ['progress'] },
+    { error: 'progress dates must not go backwards', path: ['progress'] },
   );
 
 export type StorylineMember = z.infer<typeof StorylineMemberSchema>;

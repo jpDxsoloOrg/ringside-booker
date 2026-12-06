@@ -65,7 +65,7 @@ const LinkSegmentArgsSchema = z.strictObject({
     .array(zId('storyline'))
     .max(LINK_ARGS_MAX)
     .refine((ids) => new Set(ids).size === ids.length, {
-      message: 'a storyline can be linked only once',
+      error: 'a storyline can be linked only once',
     }),
 });
 

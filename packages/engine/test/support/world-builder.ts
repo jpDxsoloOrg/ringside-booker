@@ -202,6 +202,7 @@ function emptyIdLists(): IdLists {
     drafts: [],
     draftPicks: [],
     trades: [],
+    matchRecords: [],
   };
 }
 

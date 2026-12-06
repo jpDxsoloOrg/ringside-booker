@@ -100,7 +100,7 @@ export const ageRangeSchema = z
     max: z.number().int().min(STAGE_AGE_MIN).max(STAGE_AGE_MAX),
   })
   .refine((range) => range.min <= range.max, {
-    message: 'min must not be greater than max',
+    error: 'min must not be greater than max',
     path: ['max'],
   });
 
@@ -136,7 +136,7 @@ export const debutRuleSchema = z
     maxAge: z.number().int().min(14).max(STAGE_AGE_MAX),
   })
   .refine((rule) => rule.minAge <= rule.maxAge, {
-    message: 'minAge must not be greater than maxAge',
+    error: 'minAge must not be greater than maxAge',
     path: ['maxAge'],
   });
 
@@ -195,7 +195,7 @@ export const generationStyleRecord = defineRecordKind(
     /** Home regions (or countries) preferring one of these promotion styles boost this style. */
     promotionStyles: z
       .array(PromotionStyleSchema)
-      .refine((styles) => !hasDuplicates(styles), { message: 'Each style may appear only once' }),
+      .refine((styles) => !hasDuplicates(styles), { error: 'Each style may appear only once' }),
     /** Points added to attributes, -30..30 each. */
     attributeModifiers: z.partialRecord(AttributeKeySchema, z.number().min(-30).max(30)),
     /** Multiplies the expected wear per year of experience, 0-3. */
@@ -210,7 +210,7 @@ function measureRange(min: number, max: number) {
   return z
     .strictObject({ min: z.number().min(min).max(max), max: z.number().min(min).max(max) })
     .refine((range) => range.min <= range.max, {
-      message: 'min must not be greater than max',
+      error: 'min must not be greater than max',
       path: ['max'],
     });
 }

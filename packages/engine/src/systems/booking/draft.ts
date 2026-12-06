@@ -168,6 +168,8 @@ export function draftFromSegment(read: GameWorldView, segmentId: SegmentId): Seg
       match: {
         ...segment.match,
         stipulationKeys: [...segment.match.stipulationKeys],
+        noteKeys: [...segment.match.noteKeys],
+        spotPersonIds: [...segment.match.spotPersonIds],
         titleIds: [...segment.match.titleIds],
       },
       outcome: segment.outcome === null ? null : { ...segment.outcome },

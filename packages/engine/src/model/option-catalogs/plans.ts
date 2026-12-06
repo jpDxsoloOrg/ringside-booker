@@ -51,14 +51,14 @@ export const PLAN_POOR_LABEL_MAX_LENGTH = 60;
 export const PLAN_LOOKBACK_MAX = 20;
 
 export const planKeySchema = zContentKey.refine((key) => key.startsWith(`${PLAN_KEY_PREFIX}.`), {
-  message: `must be a plan content key starting with "${PLAN_KEY_PREFIX}."`,
+  error: `must be a plan content key starting with "${PLAN_KEY_PREFIX}."`,
 });
 
 /** Stat weights, 0..3, at least one above 0. A stat left out reads as 0. */
 export const PlanStatWeightsSchema = z
   .partialRecord(z.enum(PLAN_STATS), z.number().min(0).max(PLAN_STAT_WEIGHT_MAX))
   .refine((weights) => Object.values(weights).some((weight) => weight > 0), {
-    message: 'at least one stat weight must be above 0',
+    error: 'at least one stat weight must be above 0',
   });
 
 const labelSchema = zName(OPTION_LABEL_MAX_LENGTH);
@@ -131,7 +131,7 @@ export function planRequirementSchema<NoteKeys extends z.ZodType<readonly string
       anyOf: z
         .array(RingStyleSchema)
         .min(1)
-        .refine((styles) => !hasDuplicates(styles), { message: 'Each style may appear only once' }),
+        .refine((styles) => !hasDuplicates(styles), { error: 'Each style may appear only once' }),
       minCount: z.number().int().min(1).max(6),
     }),
     z.strictObject({
@@ -164,7 +164,7 @@ export function planRequirementSchema<NoteKeys extends z.ZodType<readonly string
        * Met when any of these notes is on the match. Named `noteKeys`, not `anyOf` like the style
        * requirement, so the pack reference check can tell the two apart.
        */
-      noteKeys: noteKeys.refine((keys) => keys.length > 0, { message: 'list at least one note' }),
+      noteKeys: noteKeys.refine((keys) => keys.length > 0, { error: 'list at least one note' }),
     }),
   ]);
 }
@@ -214,7 +214,7 @@ export function refinePlanRequirements(
 export const PlanDurationFitSchema = z.strictObject({
   /** The duration classes the plan suits best; any other class is a poor fit. */
   best: uniqueKeys(z.enum(DURATION_CLASSES)).refine((classes) => classes.length > 0, {
-    message: 'list at least one duration class',
+    error: 'list at least one duration class',
   }),
   /** Factor for a poor fit, 0..1. 1 = no effect. */
   poorFactor: z.number().min(0).max(1),
