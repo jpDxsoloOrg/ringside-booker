@@ -53,6 +53,7 @@ export const ENTITY_KINDS = {
   draft: 'drf',
   draftPick: 'dpk',
   trade: 'trd',
+  matchRecord: 'mrc',
 } as const;
 
 export type EntityKind = keyof typeof ENTITY_KINDS;
@@ -94,6 +95,7 @@ export type InjuryId = IdOf<'injury'>;
 export type ContractConcernId = IdOf<'contractConcern'>;
 export type NegotiationId = IdOf<'negotiation'>;
 export type AiringId = IdOf<'airing'>;
+export type MatchRecordId = IdOf<'matchRecord'>;
 export type DraftId = IdOf<'draft'>;
 export type DraftPickId = IdOf<'draftPick'>;
 export type TradeId = IdOf<'trade'>;

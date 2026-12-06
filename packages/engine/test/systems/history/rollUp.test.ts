@@ -188,6 +188,11 @@ describe('history.rollUp', () => {
     for (const promotion of tables.promotions) {
       expect(promotion.ledgerMonths.length, promotion.id).toBeGreaterThan(0);
     }
+    // Division records (RNK-01) are never rolled up: rows stay after their segments are deleted.
+    const segmentIds = new Set(tables.segments.map((segment) => segment.id));
+    const oldRecords = tables.matchRecords.filter((row) => compareDates(row.date, from) < 0);
+    expect(oldRecords.length).toBeGreaterThan(0);
+    expect(oldRecords.some((row) => !segmentIds.has(row.segmentId))).toBe(true);
     // Rival airings past the window: only each deal's newest stay (ECO8-04).
     expect(tables.airings.length).toBeGreaterThan(0);
     for (const deal of tables.deals) {

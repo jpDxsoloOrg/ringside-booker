@@ -17,6 +17,10 @@
  *   log (`progress[].segmentId`, CRTV4): the storyline keeps pointing at them. The roll-up trims
  *   progress rows past the detail window first (CRTV4-02), so only the window's segments stay.
  *
+ * Not in this list on purpose: `matchRecords` (RNK-01). They hold their segment's id as a plain
+ * value, never read the segment, and are never rolled up (they are small), so all-time division
+ * records do not shrink when old segments go.
+ *
  * The set only depends on the world, so a roll-up is deterministic.
  */
 
