@@ -211,7 +211,10 @@ export function withNotes(
 }
 
 /** MTCH7-02: `match` with a match plan. */
-export function withPlan(match: MatchSegment, planKey: MatchSegment['match']['planKey']): MatchSegment {
+export function withPlan(
+  match: MatchSegment,
+  planKey: MatchSegment['match']['planKey'],
+): MatchSegment {
   return { ...match, match: { ...match.match, planKey } };
 }
 

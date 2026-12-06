@@ -135,6 +135,11 @@ export const RECORD_KINDS = [
   // Beats and angle templates (MTCH5): templates refer to angle types and beats.
   'beat',
   'angleTemplate',
+  // Match option catalogs (MTCH7): stipulations, production notes and match plans. They refer to
+  // match types, methods and each other, and never become entities.
+  'stipulation',
+  'productionNote',
+  'matchPlan',
 ] as const;
 
 export const RecordKindSchema = z.enum(RECORD_KINDS);

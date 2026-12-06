@@ -95,6 +95,7 @@ import {
   type RecordReference,
 } from '../keys';
 import type { MergedRecords } from '../merge';
+import { optionCatalogsFromRecords } from './options';
 
 /** The content-key namespace of each catalog. */
 export const MATCH_TYPE_CONTENT_PREFIX = 'match';
@@ -446,7 +447,15 @@ function catalogOf<PackRecord, Def extends { readonly key: ContentKey }>(
 export function catalogsFromRecords(
   records: Pick<
     MergedRecords,
-    'matchType' | 'angleType' | 'method' | 'finish' | 'beat' | 'angleTemplate'
+    | 'matchType'
+    | 'angleType'
+    | 'method'
+    | 'finish'
+    | 'beat'
+    | 'angleTemplate'
+    | 'stipulation'
+    | 'productionNote'
+    | 'matchPlan'
   >,
 ): Catalogs {
   const angleTypes = catalogOf(records.angleType, toAngleTypeDef);
@@ -462,6 +471,8 @@ export function catalogsFromRecords(
     ...(finishes === undefined ? {} : { finishes }),
     ...(beats === undefined ? {} : { beats }),
     ...(angleTemplates === undefined ? {} : { angleTemplates }),
+    // MTCH7: stipulations, production notes and match plans (`records/options.ts`).
+    ...optionCatalogsFromRecords(records),
   };
 }
 

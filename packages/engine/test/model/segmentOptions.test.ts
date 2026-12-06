@@ -50,7 +50,12 @@ describe('the segment option fields', () => {
   });
 
   it('loads a match written before MTCH7-02 with empty options', () => {
-    const { noteKeys: _notes, spotPersonIds: _spots, planKey: _plan, ...oldMatch } = makeMatch(1).match;
+    const {
+      noteKeys: _notes,
+      spotPersonIds: _spots,
+      planKey: _plan,
+      ...oldMatch
+    } = makeMatch(1).match;
     const parsed = SegmentSchema.parse({ ...makeMatch(1), match: oldMatch });
     expect(parsed.kind === 'match' && parsed.match).toMatchObject({
       noteKeys: [],
@@ -60,7 +65,9 @@ describe('the segment option fields', () => {
   });
 
   it('refuses duplicate notes and duplicate spot workers', () => {
-    expect(SegmentSchema.safeParse(matchWithOptions({ noteKeys: [NOTE, NOTE] })).success).toBe(false);
+    expect(SegmentSchema.safeParse(matchWithOptions({ noteKeys: [NOTE, NOTE] })).success).toBe(
+      false,
+    );
     expect(
       SegmentSchema.safeParse(matchWithOptions({ spotPersonIds: [personId(1), personId(1)] }))
         .success,
@@ -102,7 +109,9 @@ describe('the spotWorkersCompete invariant', () => {
   });
 
   it('reports a spot worker who is not in the segment at all', () => {
-    const report = check(worldWith({ noteKeys: [NOTE], spotPersonIds: [personId(2), personId(4)] }));
+    const report = check(
+      worldWith({ noteKeys: [NOTE], spotPersonIds: [personId(2), personId(4)] }),
+    );
     expect(issueCodes(report)).toContain('segments.spotWorkerNotCompeting');
   });
 });
