@@ -50,7 +50,7 @@
     "summary": "Nobody takes a risk they do not have to. Fewer injuries, a slightly flatter match.",
     "workRate": { "factor": 0.93, "add": 0 },
     "keepItSafe": true,
-    "risk": { "injury": 0.5, "fatigue": 1, "wear": 1 },
+    "risk": { "injury": 0.5, "fatigue": 0.9, "wear": 0.9 },
     "excludes": ["major-spot", "stunt", "chaotic"]
   }
 ]

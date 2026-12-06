@@ -74,20 +74,19 @@ interface ExcludingEntry extends KeyedEntry {
 }
 
 /** A catalog's entries by stored key, in key order. A catalog is a record keyed by content key. */
-function sortedEntries<Entry>(catalog: object): [string, Entry][] {
-  const entries: [string, Entry][] = Object.entries(catalog);
-  return entries.sort(([left], [right]) => compareText(left, right));
+function sortedEntries<Entry>(catalog: Readonly<Record<string, Entry>>): [string, Entry][] {
+  return Object.entries(catalog).sort(([left], [right]) => compareText(left, right));
 }
 
 /** Schema, key-under-own-key and duplicate-key checks for one catalog. */
 function checkEntries(
   kind: Kind,
   schema: z.ZodType,
-  catalog: object,
+  catalog: Readonly<Record<string, KeyedEntry>>,
   issues: OptionCatalogIssue[],
 ): void {
   const seen = new Map<string, string>();
-  for (const [recordKey, entry] of sortedEntries<KeyedEntry>(catalog)) {
+  for (const [recordKey, entry] of sortedEntries(catalog)) {
     const parsed = schema.safeParse(entry);
     if (!parsed.success) {
       for (const zodIssue of parsed.error.issues) {
@@ -123,8 +122,12 @@ function checkEntries(
 }
 
 /** Self-exclusion, symmetry and unknown targets for one catalog's `excludes` lists. */
-function checkExcludes(kind: Kind, catalog: object, issues: OptionCatalogIssue[]): void {
-  const stored = sortedEntries<ExcludingEntry>(catalog);
+function checkExcludes(
+  kind: Kind,
+  catalog: Readonly<Record<string, ExcludingEntry>>,
+  issues: OptionCatalogIssue[],
+): void {
+  const stored = sortedEntries(catalog);
   const byKey = new Map(stored);
   for (const [recordKey, entry] of stored) {
     entry.excludes.forEach((otherKey, index) => {

@@ -57,7 +57,7 @@ export const planKeySchema = zContentKey.refine((key) => key.startsWith(`${PLAN_
 /** Stat weights, 0..3, at least one above 0. A stat left out reads as 0. */
 export const PlanStatWeightsSchema = z
   .partialRecord(z.enum(PLAN_STATS), z.number().min(0).max(PLAN_STAT_WEIGHT_MAX))
-  .refine((weights) => Object.values(weights).some((weight) => (weight ?? 0) > 0), {
+  .refine((weights) => Object.values(weights).some((weight) => weight > 0), {
     message: 'at least one stat weight must be above 0',
   });
 

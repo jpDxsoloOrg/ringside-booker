@@ -85,40 +85,34 @@ export const optionsQuery = defineQuery('match.options', {
     }
     return {
       available: true,
-      stipulations: stipulationsOf(ctx.read).map(
-        (entry): StipulationOption => ({
-          key: entry.key,
-          name: entry.name,
-          summary: entry.summary,
-          tags: [...entry.tags],
-          chips: effectChipsOf(entry),
-          excludes: [...entry.excludes],
-          expectsNotes: [...entry.expectsNotes],
-        }),
-      ),
-      notes: notesOf(ctx.read).map(
-        (entry): NoteOption => ({
-          key: entry.key,
-          name: entry.name,
-          summary: entry.summary,
-          tags: [],
-          chips: effectChipsOf(entry),
-          excludes: [...entry.excludes],
-          baseCost: fromWhole(entry.baseCost),
-          spotWorkers: entry.spotWorkers === null ? null : { ...entry.spotWorkers },
-        }),
-      ),
-      plans: plansOf(ctx.read).map(
-        (entry): PlanOption => ({
-          key: entry.key,
-          name: entry.name,
-          summary: entry.summary,
-          tags: [],
-          chips: effectChipsOf(entry),
-          excludes: [],
-          requirements: entry.requirements.map((requirement) => requirement.label),
-        }),
-      ),
+      stipulations: stipulationsOf(ctx.read).map((entry): StipulationOption => ({
+        key: entry.key,
+        name: entry.name,
+        summary: entry.summary,
+        tags: [...entry.tags],
+        chips: effectChipsOf(entry),
+        excludes: [...entry.excludes],
+        expectsNotes: [...entry.expectsNotes],
+      })),
+      notes: notesOf(ctx.read).map((entry): NoteOption => ({
+        key: entry.key,
+        name: entry.name,
+        summary: entry.summary,
+        tags: [],
+        chips: effectChipsOf(entry),
+        excludes: [...entry.excludes],
+        baseCost: fromWhole(entry.baseCost),
+        spotWorkers: entry.spotWorkers === null ? null : { ...entry.spotWorkers },
+      })),
+      plans: plansOf(ctx.read).map((entry): PlanOption => ({
+        key: entry.key,
+        name: entry.name,
+        summary: entry.summary,
+        tags: [],
+        chips: effectChipsOf(entry),
+        excludes: [],
+        requirements: entry.requirements.map((requirement) => requirement.label),
+      })),
       limits,
     };
   },

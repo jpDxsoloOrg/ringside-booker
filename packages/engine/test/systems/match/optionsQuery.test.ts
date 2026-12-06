@@ -40,7 +40,9 @@ describe('match.options', () => {
   });
 
   it('gives the endurance stipulation a Longer chip', () => {
-    const endurance = options().stipulations.find((option) => option.key === 'stipulation.endurance');
+    const endurance = options().stipulations.find(
+      (option) => option.key === 'stipulation.endurance',
+    );
     expect(endurance?.chips.map((chip) => chip.label)).toContain('Longer');
     expect(endurance?.chips.find((chip) => chip.label === 'Longer')?.direction).toBe('up');
   });

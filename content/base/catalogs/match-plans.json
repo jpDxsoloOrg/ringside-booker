@@ -32,7 +32,7 @@
       "poorFactor": 0.7,
       "poorLabel": "poor fit for a long slot"
     },
-    "risk": { "injury": 1.1, "fatigue": 1, "wear": 1 },
+    "risk": { "injury": 1.1, "fatigue": 1.2, "wear": 1 },
     "reuse": { "lookbackShows": 2 }
   },
   {
