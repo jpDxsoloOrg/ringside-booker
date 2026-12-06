@@ -371,6 +371,27 @@ const VALID_RECORDS: Readonly<Record<RecordKind, Fixture>> = {
     purpose: 'promo',
     beats: [{ beatKey: 'promo', groupOne: 'a', groupTwo: null, optional: false }],
   },
+  stipulation: {
+    key: 'hardcore',
+    name: 'Hardcore',
+    summary: 'Weapons are legal and the match goes anywhere.',
+    crowd: { factor: 1.06, add: 0 },
+    excludes: ['street-fight'],
+  },
+  productionNote: {
+    key: 'major-spot',
+    name: 'Major Spot',
+    summary: 'A planned big moment.',
+    spotWorkers: { min: 1, max: 2 },
+    baseCost: 12000,
+  },
+  matchPlan: {
+    key: 'sprint',
+    name: 'Sprint',
+    summary: 'Fast and frantic.',
+    statWeights: { athleticism: 1.4 },
+    reuse: { lookbackShows: 2 },
+  },
   injuryKind: {
     key: 'sprained-ankle',
     label: 'Sprained ankle',

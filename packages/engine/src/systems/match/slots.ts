@@ -10,15 +10,15 @@
 
 import { startCalc, startDecision, type Traced } from '../../core/trace';
 import type { MatchTypeDef } from '../../model/catalogs';
+import { DURATION_CLASSES, type DurationClass } from '../../model/duration-class';
 import type { EngineTunables, TunableKey } from '../tunables';
 
 /** The roles a slot can have, in card order. */
 export const SLOT_ROLES = ['preShow', 'opener', 'midcard', 'semiMain', 'mainEvent'] as const;
 export type SlotRole = (typeof SLOT_ROLES)[number];
 
-/** How long a segment runs, without minutes. Shortest first. */
-export const DURATION_CLASSES = ['short', 'standard', 'long'] as const;
-export type DurationClass = (typeof DURATION_CLASSES)[number];
+/** How long a segment runs, without minutes. Shortest first. Defined in the model leaf. */
+export { DURATION_CLASSES, type DurationClass };
 
 /** The role names as the player reads them. */
 export const SLOT_ROLE_LABELS: Readonly<Record<SlotRole, string>> = {

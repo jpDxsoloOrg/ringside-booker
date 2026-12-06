@@ -1621,6 +1621,1236 @@
           ],
           "description": "A winner comes out to soak up the cheers and say a few words."
         }
+      },
+      "stipulations": {
+        "stipulation.best-of-three-falls": {
+          "key": "stipulation.best-of-three-falls",
+          "name": "Best of Three Falls",
+          "summary": "The first side to win two falls wins the match. Takes longer and tires everyone out.",
+          "tags": [
+            "endurance"
+          ],
+          "crowd": {
+            "factor": 1,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "durationShift": 1,
+          "risk": {
+            "injury": 1,
+            "fatigue": 1.25,
+            "wear": 1
+          },
+          "styleFit": {
+            "favoured": [],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {},
+          "eligibility": {
+            "matchTypeKeys": [
+              "match.singles",
+              "match.tag-team",
+              "match.trios"
+            ]
+          },
+          "finishRules": {
+            "denyCategories": [],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": []
+        },
+        "stipulation.elimination-cage": {
+          "key": "stipulation.elimination-cage",
+          "name": "Elimination Cage",
+          "summary": "Four or more compete inside a cage and are eliminated one by one. A showcase for the upper card.",
+          "tags": [
+            "spectacle"
+          ],
+          "crowd": {
+            "factor": 1.06,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "styleFit": {
+            "favoured": [],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {},
+          "eligibility": {
+            "minCompetitors": 4,
+            "minPush": "upperCard"
+          },
+          "finishRules": {
+            "denyCategories": [],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": [
+            "stipulation.steel-cage"
+          ]
+        },
+        "stipulation.endurance": {
+          "key": "stipulation.endurance",
+          "name": "Endurance Match",
+          "summary": "A long, grinding contest between two sides that tests stamina as much as skill.",
+          "tags": [
+            "endurance"
+          ],
+          "crowd": {
+            "factor": 1,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 1.04,
+            "add": 0
+          },
+          "durationShift": 1,
+          "risk": {
+            "injury": 1,
+            "fatigue": 1.5,
+            "wear": 1
+          },
+          "styleFit": {
+            "favoured": [],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {},
+          "eligibility": {
+            "minSides": 2,
+            "maxSides": 2
+          },
+          "finishRules": {
+            "denyCategories": [],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": []
+        },
+        "stipulation.falls-count-anywhere": {
+          "key": "stipulation.falls-count-anywhere",
+          "name": "Falls Count Anywhere",
+          "summary": "A pinfall or submission wins wherever it happens, so the fight spills through the building.",
+          "tags": [
+            "hardcore"
+          ],
+          "crowd": {
+            "factor": 1.04,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1.2,
+            "fatigue": 1.2,
+            "wear": 1.1
+          },
+          "styleFit": {
+            "favoured": [
+              "brawler",
+              "hardcore"
+            ],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {},
+          "eligibility": {},
+          "finishRules": {
+            "denyCategories": [
+              "countOut"
+            ],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": []
+        },
+        "stipulation.first-blood": {
+          "key": "stipulation.first-blood",
+          "name": "First Blood",
+          "summary": "The first person to bleed loses. A short, nasty brawl for up to four competitors.",
+          "tags": [
+            "hardcore"
+          ],
+          "crowd": {
+            "factor": 1.02,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1.3,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "styleFit": {
+            "favoured": [],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {},
+          "eligibility": {
+            "maxCompetitors": 4
+          },
+          "finishRules": {
+            "denyCategories": [],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": []
+        },
+        "stipulation.fun-house": {
+          "key": "stipulation.fun-house",
+          "name": "Fun House Match",
+          "summary": "A silly, over-the-top match with props and gags. The right workers love it; the wrong ones hate it.",
+          "tags": [
+            "comedy"
+          ],
+          "crowd": {
+            "factor": 1.05,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 0.92,
+            "add": 0
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "styleFit": {
+            "favoured": [],
+            "disfavoured": []
+          },
+          "traitReactions": [
+            {
+              "traitKey": "lovesComedy",
+              "reaction": "loves"
+            },
+            {
+              "traitKey": "refusesComedy",
+              "reaction": "refuses"
+            }
+          ],
+          "promotionStyleFit": {
+            "entertainment": 1.3,
+            "technical": 0.7
+          },
+          "eligibility": {},
+          "finishRules": {
+            "denyCategories": [],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": []
+        },
+        "stipulation.hardcore": {
+          "key": "stipulation.hardcore",
+          "name": "Hardcore",
+          "summary": "Weapons are legal and the match goes anywhere. Brawlers thrive; technical workers just get through it.",
+          "tags": [
+            "hardcore",
+            "weapons"
+          ],
+          "crowd": {
+            "factor": 1.06,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 0.97,
+            "add": 0
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1.5,
+            "fatigue": 1.2,
+            "wear": 1.3
+          },
+          "styleFit": {
+            "favoured": [
+              "brawler",
+              "hardcore"
+            ],
+            "disfavoured": [
+              "technician",
+              "highFlyer"
+            ]
+          },
+          "traitReactions": [
+            {
+              "traitKey": "lovesHardcore",
+              "reaction": "loves"
+            },
+            {
+              "traitKey": "refusesHardcore",
+              "reaction": "refuses"
+            }
+          ],
+          "promotionStyleFit": {
+            "hardcore": 1.5,
+            "hardHitting": 1.2,
+            "technical": 0.5,
+            "entertainment": 0.8
+          },
+          "eligibility": {},
+          "finishRules": {
+            "denyCategories": [
+              "disqualification",
+              "countOut"
+            ],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": []
+        },
+        "stipulation.ladder": {
+          "key": "stipulation.ladder",
+          "name": "Ladder",
+          "summary": "Climb the ladder to win. Built around big moments, and hard on the body.",
+          "tags": [
+            "spectacle",
+            "weapons"
+          ],
+          "crowd": {
+            "factor": 1.07,
+            "add": 1
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1.8,
+            "fatigue": 1.3,
+            "wear": 1
+          },
+          "styleFit": {
+            "favoured": [
+              "highFlyer"
+            ],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {},
+          "eligibility": {},
+          "finishRules": {
+            "denyCategories": [],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [
+            "note.major-spot",
+            "note.stunt"
+          ],
+          "excludes": []
+        },
+        "stipulation.last-one-standing": {
+          "key": "stipulation.last-one-standing",
+          "name": "Last One Standing",
+          "summary": "Knock your opponent down and they must not beat the ten count. Long on punishment, built around a big finish.",
+          "tags": [
+            "endurance",
+            "hardcore"
+          ],
+          "crowd": {
+            "factor": 1,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1,
+            "fatigue": 1.3,
+            "wear": 1
+          },
+          "styleFit": {
+            "favoured": [
+              "brawler",
+              "powerhouse"
+            ],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {},
+          "eligibility": {},
+          "finishRules": {
+            "denyCategories": [],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [
+            "note.major-spot"
+          ],
+          "excludes": []
+        },
+        "stipulation.lumberjack": {
+          "key": "stipulation.lumberjack",
+          "name": "Lumberjack",
+          "summary": "A ring of workers surrounds the match, so nobody escapes the ring for long.",
+          "tags": [
+            "spectacle"
+          ],
+          "crowd": {
+            "factor": 1.03,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "styleFit": {
+            "favoured": [],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {},
+          "eligibility": {},
+          "finishRules": {
+            "denyCategories": [
+              "countOut"
+            ],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": []
+        },
+        "stipulation.no-dq": {
+          "key": "stipulation.no-dq",
+          "name": "No Disqualification",
+          "summary": "Rule-breaking is allowed and nobody can be counted out. The crowd likes the edge, and people get hurt a little more often.",
+          "tags": [
+            "hardcore"
+          ],
+          "crowd": {
+            "factor": 1.03,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1.2,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "styleFit": {
+            "favoured": [],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {},
+          "eligibility": {},
+          "finishRules": {
+            "denyCategories": [
+              "disqualification",
+              "countOut"
+            ],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": []
+        },
+        "stipulation.quickfire": {
+          "key": "stipulation.quickfire",
+          "name": "Quickfire",
+          "summary": "A fast, short match with no room to rest. Everyone ends the night less tired.",
+          "tags": [],
+          "crowd": {
+            "factor": 1,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "durationShift": -1,
+          "risk": {
+            "injury": 1,
+            "fatigue": 0.8,
+            "wear": 1
+          },
+          "styleFit": {
+            "favoured": [],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {},
+          "eligibility": {},
+          "finishRules": {
+            "denyCategories": [],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": []
+        },
+        "stipulation.steel-cage": {
+          "key": "stipulation.steel-cage",
+          "name": "Steel Cage",
+          "summary": "A steel cage walls the ring in. Nobody leaves early, and the walls are part of the match. Two sides only.",
+          "tags": [
+            "spectacle"
+          ],
+          "crowd": {
+            "factor": 1.05,
+            "add": 1
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1.4,
+            "fatigue": 1.1,
+            "wear": 1.3
+          },
+          "styleFit": {
+            "favoured": [
+              "powerhouse",
+              "brawler"
+            ],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {},
+          "eligibility": {
+            "maxSides": 2
+          },
+          "finishRules": {
+            "denyCategories": [
+              "countOut",
+              "disqualification"
+            ],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": [
+            "stipulation.elimination-cage"
+          ]
+        },
+        "stipulation.street-fight": {
+          "key": "stipulation.street-fight",
+          "name": "Street Fight",
+          "summary": "No ropes, no rules, and anything within reach is a weapon. A rougher, shorter-tempered hardcore match.",
+          "tags": [
+            "hardcore",
+            "weapons"
+          ],
+          "crowd": {
+            "factor": 1.05,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 0.98,
+            "add": 0
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1.3,
+            "fatigue": 1.1,
+            "wear": 1.2
+          },
+          "styleFit": {
+            "favoured": [
+              "brawler",
+              "hardcore"
+            ],
+            "disfavoured": []
+          },
+          "traitReactions": [
+            {
+              "traitKey": "lovesHardcore",
+              "reaction": "loves"
+            },
+            {
+              "traitKey": "refusesHardcore",
+              "reaction": "refuses"
+            }
+          ],
+          "promotionStyleFit": {
+            "hardcore": 1.3,
+            "hardHitting": 1.1
+          },
+          "eligibility": {},
+          "finishRules": {
+            "denyCategories": [
+              "disqualification",
+              "countOut"
+            ],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": []
+        },
+        "stipulation.submission-rules": {
+          "key": "stipulation.submission-rules",
+          "name": "Submission Match",
+          "summary": "Only a submission or a knockout can win. Technical workers get to show what they have.",
+          "tags": [
+            "technical"
+          ],
+          "crowd": {
+            "factor": 1,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 1.03,
+            "add": 0
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "styleFit": {
+            "favoured": [
+              "technician",
+              "grappler"
+            ],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {
+            "technical": 1.2
+          },
+          "eligibility": {},
+          "finishRules": {
+            "denyCategories": [],
+            "requireMethodKeys": [
+              "method.submission"
+            ]
+          },
+          "expectsNotes": [],
+          "excludes": []
+        },
+        "stipulation.tables": {
+          "key": "stipulation.tables",
+          "name": "Tables",
+          "summary": "Put your opponent through a table to win. Crowd-pleasing and punishing.",
+          "tags": [
+            "spectacle",
+            "weapons"
+          ],
+          "crowd": {
+            "factor": 1.04,
+            "add": 0
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 1
+          },
+          "durationShift": 0,
+          "risk": {
+            "injury": 1.4,
+            "fatigue": 1,
+            "wear": 1.2
+          },
+          "styleFit": {
+            "favoured": [
+              "brawler",
+              "hardcore"
+            ],
+            "disfavoured": []
+          },
+          "traitReactions": [],
+          "promotionStyleFit": {},
+          "eligibility": {},
+          "finishRules": {
+            "denyCategories": [],
+            "requireMethodKeys": []
+          },
+          "expectsNotes": [],
+          "excludes": []
+        }
+      },
+      "productionNotes": {
+        "note.chaotic": {
+          "key": "note.chaotic",
+          "name": "Let It Get Chaotic",
+          "summary": "No script for the middle. The match follows the crowd, which can lift it or run away with it.",
+          "crowd": {
+            "add": 3
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "blendTowardCrowd": 0.4,
+          "longSlotPenalty": 5,
+          "pyroCapped": false,
+          "spotWorkers": null,
+          "risk": {
+            "injury": 1.2,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "spotRisk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "keepItSafe": false,
+          "baseCost": 0,
+          "excludes": [
+            "note.keep-it-safe"
+          ]
+        },
+        "note.effects": {
+          "key": "note.effects",
+          "name": "Special Effects",
+          "summary": "Pyro, smoke and lighting. The crowd loves it, though effects can only add so much.",
+          "crowd": {
+            "add": 4
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "blendTowardCrowd": 0,
+          "longSlotPenalty": 0,
+          "pyroCapped": true,
+          "spotWorkers": null,
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "spotRisk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "keepItSafe": false,
+          "baseCost": 25000,
+          "excludes": []
+        },
+        "note.entrance": {
+          "key": "note.entrance",
+          "name": "Elaborate Entrance",
+          "summary": "A staged entrance with lights, music and a walk the crowd waits for.",
+          "crowd": {
+            "add": 2
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 0
+          },
+          "blendTowardCrowd": 0,
+          "longSlotPenalty": 0,
+          "pyroCapped": false,
+          "spotWorkers": null,
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "spotRisk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "keepItSafe": false,
+          "baseCost": 6000,
+          "excludes": []
+        },
+        "note.keep-it-safe": {
+          "key": "note.keep-it-safe",
+          "name": "Keep It Safe",
+          "summary": "Nobody takes a risk they do not have to. Fewer injuries, a slightly flatter match.",
+          "crowd": {
+            "add": 0
+          },
+          "workRate": {
+            "factor": 0.93,
+            "add": 0
+          },
+          "blendTowardCrowd": 0,
+          "longSlotPenalty": 0,
+          "pyroCapped": false,
+          "spotWorkers": null,
+          "risk": {
+            "injury": 0.5,
+            "fatigue": 0.9,
+            "wear": 0.9
+          },
+          "spotRisk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "keepItSafe": true,
+          "baseCost": 0,
+          "excludes": [
+            "note.major-spot",
+            "note.stunt",
+            "note.chaotic"
+          ]
+        },
+        "note.major-spot": {
+          "key": "note.major-spot",
+          "name": "Major Spot",
+          "summary": "One or two workers plan a big moment the crowd will remember. Bigger risk for them, bigger reaction.",
+          "crowd": {
+            "add": 3
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 2
+          },
+          "blendTowardCrowd": 0,
+          "longSlotPenalty": 0,
+          "pyroCapped": false,
+          "spotWorkers": {
+            "min": 1,
+            "max": 2
+          },
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "spotRisk": {
+            "injury": 2,
+            "fatigue": 1.6,
+            "wear": 1.5
+          },
+          "keepItSafe": false,
+          "baseCost": 12000,
+          "excludes": [
+            "note.keep-it-safe"
+          ]
+        },
+        "note.stunt": {
+          "key": "note.stunt",
+          "name": "Stunt",
+          "summary": "A planned stunt that needs rigging and rehearsal. It pops the crowd and costs real money.",
+          "crowd": {
+            "add": 4
+          },
+          "workRate": {
+            "factor": 1,
+            "add": 1
+          },
+          "blendTowardCrowd": 0,
+          "longSlotPenalty": 0,
+          "pyroCapped": false,
+          "spotWorkers": null,
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "spotRisk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "keepItSafe": false,
+          "baseCost": 35000,
+          "excludes": [
+            "note.keep-it-safe"
+          ]
+        }
+      },
+      "matchPlans": {
+        "plan.blood-feud": {
+          "key": "plan.blood-feud",
+          "name": "Blood Feud",
+          "summary": "A personal grudge settled in the ring. Only works if the two have met recently, and it costs the body.",
+          "statWeights": {
+            "psychology": 1.4,
+            "stamina": 1.3,
+            "charisma": 1.1
+          },
+          "requirements": [
+            {
+              "kind": "history",
+              "label": "The two sides met in the last 4 shows",
+              "missedFactor": 0.75,
+              "recentShows": 4
+            }
+          ],
+          "durationFit": {
+            "best": [
+              "short",
+              "standard",
+              "long"
+            ],
+            "poorFactor": 1,
+            "poorLabel": "fits any slot"
+          },
+          "promotionStyleFit": {},
+          "traitReactions": [],
+          "risk": {
+            "injury": 1.3,
+            "fatigue": 1,
+            "wear": 1.15
+          },
+          "reuse": {
+            "lookbackShows": 5
+          }
+        },
+        "plan.comedy": {
+          "key": "plan.comedy",
+          "name": "Comedy",
+          "summary": "A match played for laughs. The right workers love it and the wrong ones hate it.",
+          "statWeights": {
+            "charisma": 1.6,
+            "presence": 1.1,
+            "psychology": 0.8
+          },
+          "requirements": [],
+          "durationFit": {
+            "best": [
+              "short",
+              "standard",
+              "long"
+            ],
+            "poorFactor": 1,
+            "poorLabel": "fits any slot"
+          },
+          "promotionStyleFit": {
+            "entertainment": 1.25,
+            "technical": 0.8,
+            "hardHitting": 0.8
+          },
+          "traitReactions": [
+            {
+              "traitKey": "lovesComedy",
+              "reaction": "loves"
+            },
+            {
+              "traitKey": "refusesComedy",
+              "reaction": "refuses"
+            }
+          ],
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "reuse": {
+            "lookbackShows": 3
+          }
+        },
+        "plan.hoss-fight": {
+          "key": "plan.hoss-fight",
+          "name": "Hoss Fight",
+          "summary": "Big people hit each other very hard. Needs real heavyweights, and wears the body down.",
+          "statWeights": {
+            "stamina": 1.3,
+            "presence": 1.3,
+            "ringwork": 0.8
+          },
+          "requirements": [
+            {
+              "kind": "heavyweights",
+              "label": "A heavyweight of 115 kg or more",
+              "missedFactor": 0.65,
+              "minWeightKg": 115
+            }
+          ],
+          "durationFit": {
+            "best": [
+              "short",
+              "standard",
+              "long"
+            ],
+            "poorFactor": 1,
+            "poorLabel": "fits any slot"
+          },
+          "promotionStyleFit": {
+            "hardHitting": 1.15
+          },
+          "traitReactions": [],
+          "risk": {
+            "injury": 1.1,
+            "fatigue": 1,
+            "wear": 1.1
+          },
+          "reuse": {
+            "lookbackShows": 3
+          }
+        },
+        "plan.passing-the-torch": {
+          "key": "plan.passing-the-torch",
+          "name": "Passing the Torch",
+          "summary": "A veteran hands the spotlight to a rising star. Needs a clear gap in push and in age.",
+          "statWeights": {
+            "psychology": 1.4,
+            "presence": 1.2,
+            "charisma": 1
+          },
+          "requirements": [
+            {
+              "kind": "pushGap",
+              "label": "Two steps apart on the card",
+              "missedFactor": 0.7,
+              "minSteps": 2
+            },
+            {
+              "kind": "ageGap",
+              "label": "At least 8 years apart in age",
+              "missedFactor": 0.8,
+              "minYears": 8
+            }
+          ],
+          "durationFit": {
+            "best": [
+              "short",
+              "standard",
+              "long"
+            ],
+            "poorFactor": 1,
+            "poorLabel": "fits any slot"
+          },
+          "promotionStyleFit": {},
+          "traitReactions": [],
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "reuse": {
+            "lookbackShows": 6
+          }
+        },
+        "plan.size-mismatch": {
+          "key": "plan.size-mismatch",
+          "name": "Size Mismatch",
+          "summary": "A small underdog against a much bigger opponent. The story only works if the gap is real.",
+          "statWeights": {
+            "psychology": 1.4,
+            "presence": 1.3,
+            "stamina": 1.1
+          },
+          "requirements": [
+            {
+              "kind": "sizeGap",
+              "label": "A gap of 20 cm in height or 40 kg in weight",
+              "missedFactor": 0.6,
+              "minHeightGapCm": 20,
+              "minWeightGapKg": 40
+            }
+          ],
+          "durationFit": {
+            "best": [
+              "short",
+              "standard",
+              "long"
+            ],
+            "poorFactor": 1,
+            "poorLabel": "fits any slot"
+          },
+          "promotionStyleFit": {},
+          "traitReactions": [],
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "reuse": {
+            "lookbackShows": 4
+          }
+        },
+        "plan.spectacle": {
+          "key": "plan.spectacle",
+          "name": "Spectacle",
+          "summary": "A showpiece built on big moments and big names. Wants a major spot, stunt or effects, and stars.",
+          "statWeights": {
+            "presence": 1.5,
+            "charisma": 1.2,
+            "athleticism": 1
+          },
+          "requirements": [
+            {
+              "kind": "notePresent",
+              "label": "A major spot, stunt or special effects",
+              "missedFactor": 0.7,
+              "noteKeys": [
+                "note.major-spot",
+                "note.stunt",
+                "note.effects"
+              ]
+            },
+            {
+              "kind": "starPower",
+              "label": "Two stars of popularity 60 or more",
+              "missedFactor": 0.8,
+              "minCount": 2,
+              "minPopularity": 60
+            },
+            {
+              "kind": "distinctStyles",
+              "label": "Three different ring styles in the ring",
+              "missedFactor": 1,
+              "metFactor": 1.05,
+              "minCount": 3
+            }
+          ],
+          "durationFit": {
+            "best": [
+              "short",
+              "standard",
+              "long"
+            ],
+            "poorFactor": 1,
+            "poorLabel": "fits any slot"
+          },
+          "promotionStyleFit": {
+            "entertainment": 1.2
+          },
+          "traitReactions": [],
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "reuse": {
+            "lookbackShows": 8
+          }
+        },
+        "plan.sprint": {
+          "key": "plan.sprint",
+          "name": "Sprint",
+          "summary": "Fast, athletic and frantic from the first bell. Wants a short or standard slot.",
+          "statWeights": {
+            "athleticism": 1.4,
+            "stamina": 1.2,
+            "ringwork": 1.1
+          },
+          "requirements": [],
+          "durationFit": {
+            "best": [
+              "short",
+              "standard"
+            ],
+            "poorFactor": 0.7,
+            "poorLabel": "poor fit for a long slot"
+          },
+          "promotionStyleFit": {},
+          "traitReactions": [],
+          "risk": {
+            "injury": 1.1,
+            "fatigue": 1.2,
+            "wear": 1
+          },
+          "reuse": {
+            "lookbackShows": 2
+          }
+        },
+        "plan.squash": {
+          "key": "plan.squash",
+          "name": "Squash",
+          "summary": "A star wins quickly and decisively over a much lesser opponent. Short slots only.",
+          "statWeights": {
+            "presence": 1.4,
+            "athleticism": 1,
+            "ringwork": 0.8
+          },
+          "requirements": [
+            {
+              "kind": "pushGap",
+              "label": "Two steps apart on the card",
+              "missedFactor": 0.6,
+              "minSteps": 2
+            }
+          ],
+          "durationFit": {
+            "best": [
+              "short"
+            ],
+            "poorFactor": 0.6,
+            "poorLabel": "poor fit for a long slot"
+          },
+          "promotionStyleFit": {},
+          "traitReactions": [],
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "reuse": {
+            "lookbackShows": 2
+          }
+        },
+        "plan.technical-showcase": {
+          "key": "plan.technical-showcase",
+          "name": "Technical Showcase",
+          "summary": "Two skilled workers trade holds and counters. Suits the long, patient slot, and technicians shine.",
+          "statWeights": {
+            "ringwork": 1.5,
+            "psychology": 1.5,
+            "stamina": 1
+          },
+          "requirements": [
+            {
+              "kind": "styles",
+              "label": "Technicians or grapplers in the ring",
+              "missedFactor": 1,
+              "metFactor": 1.1,
+              "anyOf": [
+                "technician",
+                "grappler"
+              ],
+              "minCount": 1
+            }
+          ],
+          "durationFit": {
+            "best": [
+              "standard",
+              "long"
+            ],
+            "poorFactor": 0.85,
+            "poorLabel": "poor fit for a short slot"
+          },
+          "promotionStyleFit": {
+            "technical": 1.1,
+            "hardcore": 0.8
+          },
+          "traitReactions": [],
+          "risk": {
+            "injury": 1,
+            "fatigue": 1,
+            "wear": 1
+          },
+          "reuse": {
+            "lookbackShows": 3
+          }
+        }
       }
     },
     "daysSimulated": 95

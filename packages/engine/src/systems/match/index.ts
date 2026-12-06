@@ -45,6 +45,7 @@ import './physical/showNight';
 import './physical/preview';
 import { prunePhysicalDetailPhase } from './physical/prune';
 import { physicalQueries } from './physical/queries';
+import { optionQueries } from './options/queries';
 
 export {
   DURATION_CLASSES,
@@ -678,8 +679,49 @@ export const matchSystem: SystemBundle = defineSystem({
     ...recentFormQueries,
     ...physicalQueries,
     ...angleQueries,
+    // MTCH7-01: `match.options`.
+    ...optionQueries,
   ],
 });
+
+// Match options (MTCH7-01): the stipulation, production note and match plan catalogs, their check,
+// the effect chips and the `match.options` query. Design: docs/design/match-options.md.
+export {
+  OPTION_CATALOG_ISSUE_CODES,
+  checkOptionCatalogs,
+  type OptionCatalogIssue,
+} from './catalog/optionChecks';
+export {
+  STIPULATION_TAGS,
+  StipulationEntrySchema,
+  type StipulationEntry,
+  type StipulationTag,
+} from './catalog/stipulations';
+export { NoteEntrySchema, type NoteEntry } from './catalog/notes';
+export {
+  PLAN_REQUIREMENT_KINDS,
+  PLAN_STATS,
+  PlanEntrySchema,
+  type PlanEntry,
+  type PlanRequirement,
+  type PlanRequirementKind,
+  type PlanStat,
+} from './catalog/plans';
+export {
+  EFFECT_CHIP_LABELS,
+  effectChipsOf,
+  type ChipSource,
+  type EffectChip,
+  type EffectChipLabel,
+} from './options/chips';
+export {
+  NO_OPTION_CATALOGS_MESSAGE,
+  OPTION_LIMITS,
+  type MatchOptionsResult,
+  type NoteOption,
+  type PlanOption,
+  type StipulationOption,
+} from './options/queries';
 
 // Momentum from a match result and a worker's earlier matches (MTCH3-02). Design:
 // docs/design/match-aftermath.md#momentum-gain and #prior-matches.

@@ -898,6 +898,10 @@ morale) and CRTV7 (gimmicks and managers) follow:
 
 ## Partners
 
+MTCH7 (stipulations, production notes and match plans) adds its catalogs in
+[match-options.md](match-options.md#catalogs); its rating effects land in later
+tickets.
+
 Five features meet the rating at a seam; whichever of a pair reaches main
 second does the wiring (MTCH1-08 is MTCH1's half). Each partner keeps its
 effect in its own system folder, so MTCH1's files only gain registrations.

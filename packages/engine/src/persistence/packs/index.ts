@@ -27,6 +27,14 @@ import {
   type BeatRecord,
   type AngleTemplateRecord,
 } from './records/catalogs';
+import {
+  matchPlanRecord,
+  noteRecord,
+  stipulationRecord,
+  type MatchPlanRecord,
+  type NoteRecord,
+  type StipulationRecord,
+} from './records/options';
 import { injuryKindRecord, type InjuryKindRecord } from './records/health';
 import {
   continentRecord,
@@ -100,6 +108,7 @@ export * from './semver';
 export * from './records/catalogs';
 export * from './records/generation';
 export * from './records/health';
+export * from './records/options';
 export * from './records/geography';
 export * from './records/names';
 export * from './records/organisations';
@@ -143,6 +152,9 @@ export const recordKinds = {
   finish: finishRecord,
   beat: beatRecord,
   angleTemplate: angleTemplateRecord,
+  stipulation: stipulationRecord,
+  productionNote: noteRecord,
+  matchPlan: matchPlanRecord,
 } as const satisfies Record<RecordKind, { entry: z.ZodType }>;
 
 type RecordKindBuilders = typeof recordKinds;
@@ -179,6 +191,9 @@ export const recordSchemas = {
   finish: finishRecord.entry,
   beat: beatRecord.entry,
   angleTemplate: angleTemplateRecord.entry,
+  stipulation: stipulationRecord.entry,
+  productionNote: noteRecord.entry,
+  matchPlan: matchPlanRecord.entry,
 } as const satisfies Record<RecordKind, z.ZodType>;
 
 /** A complete record of each kind, as written in a pack. */
@@ -213,6 +228,9 @@ export interface PackRecords {
   finish: FinishRecord;
   beat: BeatRecord;
   angleTemplate: AngleTemplateRecord;
+  stipulation: StipulationRecord;
+  productionNote: NoteRecord;
+  matchPlan: MatchPlanRecord;
 }
 
 /** One element of a pack file of the given kind: a full record, a patch or a removal. */

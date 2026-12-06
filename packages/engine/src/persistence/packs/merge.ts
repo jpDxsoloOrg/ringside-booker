@@ -28,6 +28,7 @@ import {
   matchTypeRecord,
   methodRecord,
 } from './records/catalogs';
+import { matchPlanRecord, noteRecord, stipulationRecord } from './records/options';
 import { continentRecord, countryRecord, regionRecord } from './records/geography';
 import { injuryKindRecord } from './records/health';
 import {
@@ -116,6 +117,9 @@ const FULL_PARSERS: {
   finish: (value) => finishRecord.full.safeParse(value),
   beat: (value) => beatRecord.full.safeParse(value),
   angleTemplate: (value) => angleTemplateRecord.full.safeParse(value),
+  stipulation: (value) => stipulationRecord.full.safeParse(value),
+  productionNote: (value) => noteRecord.full.safeParse(value),
+  matchPlan: (value) => matchPlanRecord.full.safeParse(value),
 };
 
 /** Parses one element of a record file: a full record, a patch or a removal. */
@@ -150,6 +154,9 @@ const ENTRY_PARSERS: Readonly<Record<RecordKind, (value: unknown) => ParseOutcom
   finish: (value) => finishRecord.entry.safeParse(value),
   beat: (value) => beatRecord.entry.safeParse(value),
   angleTemplate: (value) => angleTemplateRecord.entry.safeParse(value),
+  stipulation: (value) => stipulationRecord.entry.safeParse(value),
+  productionNote: (value) => noteRecord.entry.safeParse(value),
+  matchPlan: (value) => matchPlanRecord.entry.safeParse(value),
 };
 
 type Fields = Readonly<Record<string, unknown>>;
@@ -485,6 +492,9 @@ export function mergeRecords(packs: readonly RawPack[]): Result<MergedContent> {
     finish: finishKind('finish', working('finish'), issues),
     beat: finishKind('beat', working('beat'), issues),
     angleTemplate: finishKind('angleTemplate', working('angleTemplate'), issues),
+    stipulation: finishKind('stipulation', working('stipulation'), issues),
+    productionNote: finishKind('productionNote', working('productionNote'), issues),
+    matchPlan: finishKind('matchPlan', working('matchPlan'), issues),
   };
 
   if (hasErrors(issues)) {
