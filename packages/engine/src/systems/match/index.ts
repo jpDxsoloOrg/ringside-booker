@@ -999,6 +999,59 @@ export {
   type WorkerPhysicalToll,
 } from './physical';
 
+// Match plans (MTCH7-05): their tunables, the cast score, the reuse, fit and effect formulas and the
+// option risk product. Design: docs/design/match-options.md.
+export {
+  MATCH_OPTIONS_TUNABLE_CATEGORY,
+  MATCH_PLANS_TUNABLE_CATEGORY,
+  planTunables,
+} from './options/planTunables';
+export {
+  NO_PLAN_CAST_NOTE,
+  PLAN_CAST_DOC_REF,
+  planCastScore,
+  type PlanCastInputs,
+  type PlanCastWorker,
+} from './options/planCast';
+export {
+  PLAN_REUSE_DOC_REF,
+  PLAN_UNUSED_NOTE,
+  planReuseFactor,
+  planUsesLabel,
+  type PlanReuseInputs,
+  type PlanUses,
+} from './formulas/planReuse';
+export {
+  PLAN_FIT_DOC_REF,
+  PLAN_REUSE_LINE_LABEL,
+  PLAN_STYLE_FLOOR_LABEL,
+  missedRequirementLabel,
+  planFit,
+  planFitBand,
+  planStyleLabel,
+  type PlanFitBand,
+  type PlanFitInputs,
+  type PlanFitRequirement,
+} from './formulas/planFit';
+export {
+  PLAN_EFFECT_DOC_REF,
+  PLAN_LANDED_LABEL,
+  PLAN_NO_CROWD_CHANGE_NOTE,
+  PLAN_UNSUITED_LABEL,
+  matchPlanLabel,
+  planEffect,
+  planPullLabel,
+  type PlanEffectInputs,
+  type PlanEffectTarget,
+} from './formulas/planEffect';
+export {
+  OPTION_RISK_FACTOR_DOC_REF,
+  optionRiskFactor,
+  type OptionRiskFactorContribution,
+  type OptionRiskFactorInputs,
+  type OptionRiskKind,
+} from './formulas/optionRiskFactor';
+
 // Production notes (MTCH7-04): their tunables, the note effect and note cost formulas and the risk
 // the notes bring. Design: docs/design/match-options.md.
 export { PRODUCTION_NOTES_TUNABLE_CATEGORY, noteTunables } from './options/noteTunables';
