@@ -168,3 +168,95 @@ calls `simpleInputsNote(calc, dropped)` (`options/policyLine.ts`), which adds
 "Rival rules: production notes and match plans are ignored (simple booking
 inputs)" once per stage trace, so the Why? panel says why a rival's notes did
 nothing. MTCH7 never branches on "is AI".
+
+## Production notes
+
+MTCH7-04. A production note is what the booker asks of the crew and the
+workers: a major spot, a stunt, an elaborate entrance, special effects, "let it
+get chaotic" or "keep it safe". Each moves work rate and crowd, some change
+risk, and most cost money. The numbers live in the catalog (see
+[Production note fields](#production-note-fields)); the scales and caps are the
+`Production notes` tunables.
+
+### Note effect
+
+`noteEffect` (`systems/match/formulas/noteEffect.ts`) gives the work rate or
+crowd stage value after every note. With `s = match.notes.effectScale`, per
+note in segment order:
+
+```
+work rate:  value = value × (1 + (factor − 1) × s) + add × s
+            then, if blendTowardCrowd > 0:
+            value += (max(crowdBefore, value) − value) × min(1, blendTowardCrowd × s)
+crowd:      value += add × s × pyroShare
+            pyroShare = pyroCapped ? min(1, pyroLevel / match.notes.effectsFullPyro) : 1
+both:       value −= longSlotPenalty × s, in a long slot only
+```
+
+Each note leaves a "Production note: <name>" line. The chaotic blend ("Chaotic:
+the crowd's energy carries the match") pulls work rate toward a higher crowd
+score; its strength is capped at 1, so even at a large effect scale the work
+rate meets the crowd and never passes it. A long slot adds "Chaos is hard to
+sustain in a long slot". Nothing is clamped here: the stages keep their own
+finish after every modifier.
+
+### Pyro cap
+
+Special effects (`pyroCapped: true`) are capped by the promotion's pyro
+production level (`promotions.production.pyro`, 0..10). They reach full
+strength at `match.notes.effectsFullPyro` (6) and give a share below it, with
+the line "Special effects capped by pyro <level>/<full>". At pyro 0 they add
+nothing and the line says "No pyro budget: effects add nothing". Production is
+a visible ceiling: the lab warns before the show (see below).
+
+### Spot workers
+
+A note with `spotWorkers` (the major spot) needs between `min` and `max` of the
+match's competitors named in `spotPersonIds`. Its `spotRisk` reaches only them,
+as a risk contribution with the source "<note name> (spot workers)"; its `risk`
+reaches every competitor. "Keep it safe" only switches MTCH4's keep-it-safe on
+(`keepItSafe: true`, no multipliers), so its factors are applied once, by
+MTCH4. `noteRiskContributions` (`options/noteRisk.ts`) builds these; nothing is
+applied here.
+
+### Note issues
+
+`noteIssues(draft, notes, tunables)` (`options/noteIssues.ts`) returns
+`OptionIssue`s (`{ code, severity, message }`, `options/issues.ts`). The lab
+shows them before the show; booking refuses the errors (MTCH7-07).
+
+| Code                          | Severity | When                                                                                          |
+| ----------------------------- | -------- | --------------------------------------------------------------------------------------------- |
+| `note.tooMany`                | error    | more notes than `match.notes.maxPerMatch`                                                     |
+| `note.conflict`               | error    | two notes that exclude each other (once per pair)                                             |
+| `note.spotWorkersMissing`     | error    | a spot note with fewer spot workers than its `min`                                            |
+| `note.tooManySpotWorkers`     | error    | a spot note with more spot workers than its `max`                                             |
+| `note.spotWorkerNotCompeting` | error    | a spot worker who is not a competitor (the same rule as the save)                             |
+| `note.noPyro`                 | warning  | special effects with pyro 0: "Your promotion has no pyro budget: special effects add nothing" |
+
+## Note costs
+
+### Note cost
+
+`noteCost` (`systems/match/formulas/noteCost.ts`) is the one cost formula:
+
+```
+cost = baseCost × match.notes.costFactor.<importance> × match.notes.costScale
+```
+
+`baseCost` is whole currency units in the catalog and is converted with
+`fromWhole`; the result is rounded to whole units and returned in cents, with
+trace unit `money`. The importance factors are house 0.25, minor 0.5, regular 1,
+major 1.75 and flagship 2.5, so a major spot (12,000) costs 12,000 at a regular
+show and 30,000 at a flagship. A note that costs nothing says "No production
+cost".
+
+`noteCostsOf(segmentOptions, importance, tunables)` (`options/noteCosts.ts`)
+gives one `{ noteKey, name, amount, trace }` row per note, in segment order,
+leaving out notes that cost nothing. Notes the rival shortcut dropped are not in
+`segmentOptionsOf`'s notes, so a rival is never billed for a note that did
+nothing.
+
+A note's cost is **charged once, through the ledger, when the show runs**
+(MTCH7-07, through ECO1's `postMoney`). Until then `NOTE_COSTS_CHARGED` is
+`false` and the lab shows the amounts as "would cost".

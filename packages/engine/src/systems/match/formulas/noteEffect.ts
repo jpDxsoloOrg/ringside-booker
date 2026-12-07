@@ -5,7 +5,7 @@
  * s = match.notes.effectScale; per note, in segment order:
  * work rate:  value = value × (1 + (factor − 1) × s) + add × s
  *             then, if blendTowardCrowd > 0:
- *             value += (max(crowdBefore, value) − value) × blendTowardCrowd × s
+ *             value += (max(crowdBefore, value) − value) × min(1, blendTowardCrowd × s)
  * crowd:      value += add × s × pyroShare
  *             pyroShare = pyroCapped ? min(1, pyroLevel / match.notes.effectsFullPyro) : 1
  * both:       value −= longSlotPenalty × s, in a long slot only
@@ -103,16 +103,21 @@ function applyWorkRate(
     calc.add(label, scaled(label, note.add, tunables));
   }
   if (note.blendTowardCrowd > 0) {
+    // Capped at 1, so a large scale never pulls the work rate past the crowd.
+    const strength = startCalc('Blend strength', note.blendTowardCrowd, {
+      startLabel: 'Blend toward the crowd',
+    });
+    strength.multiply(
+      'Note effect scale',
+      strength.tunable(tunables, 'match.notes.effectScale', 'Note effect scale'),
+    );
+    strength.min('No further than the crowd', 1);
     const gap = startCalc('Pull toward the crowd', inputOf('Crowd before notes', crowdBefore), {
       unit: 'points',
     })
       .max('No lower than the work rate', calc.current)
       .subtract('Work rate so far', calc.current)
-      .multiply('Blend toward the crowd', note.blendTowardCrowd);
-    gap.multiply(
-      'Note effect scale',
-      gap.tunable(tunables, 'match.notes.effectScale', 'Note effect scale'),
-    );
+      .multiply('Blend strength', strength.done());
     calc.add(NOTE_BLEND_LABEL, gap.done());
   }
 }

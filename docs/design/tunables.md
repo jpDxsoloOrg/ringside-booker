@@ -562,6 +562,27 @@ style and body part default, is in
 | `match.injury.maxChance`                        | number  | probability       | Highest injury chance one worker can have in one match (0.2)                          |
 | `match.injury.maxPerSegment`                    | integer | count             | Most workers injured in one segment (1; 0 means nobody)                               |
 
+### Production notes tunables
+
+How many production notes one match may carry, how strongly they move work
+rate and crowd, the pyro level at which special effects reach full strength,
+and what a note costs at each size of show (MTCH7-04), in
+`systems/match/options/noteTunables.ts`, category `Production notes`. See
+[match-options.md](match-options.md#note-effect) and
+[match-options.md](match-options.md#note-cost).
+
+| Key                               | Kind    | Default | Range | Unit       | What it does                                                       |
+| --------------------------------- | ------- | ------- | ----- | ---------- | ------------------------------------------------------------------ |
+| `match.notes.maxPerMatch`         | integer | 3       | 0–6   | count      | Most production notes one match may carry                          |
+| `match.notes.effectScale`         | number  | 1       | 0–3   | multiplier | How strongly production notes move work rate and crowd             |
+| `match.notes.effectsFullPyro`     | integer | 6       | 1–10  | points     | Pyro production level at which special effects reach full strength |
+| `match.notes.costScale`           | number  | 1       | 0–10  | multiplier | Scales what every production note costs                            |
+| `match.notes.costFactor.house`    | number  | 0.25    | 0–10  | multiplier | What a production note costs at a house show                       |
+| `match.notes.costFactor.minor`    | number  | 0.5     | 0–10  | multiplier | What a production note costs at a minor show                       |
+| `match.notes.costFactor.regular`  | number  | 1       | 0–10  | multiplier | What a production note costs at a regular show                     |
+| `match.notes.costFactor.major`    | number  | 1.75    | 0–10  | multiplier | What a production note costs at a major show                       |
+| `match.notes.costFactor.flagship` | number  | 2.5     | 0–10  | multiplier | What a production note costs at a flagship show                    |
+
 ## Shows tunables
 
 Show night's numbers (EVT3), in `systems/shows/tunables.ts`, category `Shows`.

@@ -84,6 +84,16 @@ describe('noteEffect', () => {
     expectTraceContains(result, { kind: 'add', label: NOTE_BLEND_LABEL });
   });
 
+  it('never pulls the work rate past the crowd, even at effect scale 3', () => {
+    // 0.4 × 3 = 1.2 is capped at 1: the work rate meets the crowd and stops there.
+    const result = effect(
+      { target: 'workRate', crowdBefore: 70, notes: [CHAOTIC] },
+      { 'match.notes.effectScale': 3 },
+    );
+    expect(result.value).toBeCloseTo(70);
+    expectTraceContains(result, { kind: 'add', label: NOTE_BLEND_LABEL });
+  });
+
   it('does not pull the work rate when the crowd is no higher', () => {
     for (const crowdBefore of [30, 50]) {
       expect(effect({ target: 'workRate', crowdBefore, notes: [CHAOTIC] }).value).toBe(50);
