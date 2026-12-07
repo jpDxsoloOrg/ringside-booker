@@ -1074,4 +1074,17 @@ export {
   noteCost,
   type NoteCostInputs,
 } from './formulas/noteCost';
-export { majorSpotSource, noteRiskContributions, type NoteRiskSource } from './options/noteRisk';
+export { noteRiskContributions, spotWorkersSource, type NoteRiskSource } from './options/noteRisk';
+export {
+  NOTE_COSTS_CHARGED,
+  noteCostsOf,
+  type NoteCostRow,
+  type NoteCostSource,
+} from './options/noteCosts';
+export {
+  NO_PYRO_MESSAGE,
+  noteIssues,
+  type NoteIssueDraft,
+  type NoteIssueSource,
+} from './options/noteIssues';
+export type { OptionIssue, OptionIssueSeverity } from './options/issues';
