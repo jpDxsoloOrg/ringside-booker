@@ -40,6 +40,8 @@ const CATALOG_FILES = {
   finish: 'catalogs/finishes.json',
   beat: 'catalogs/beats.json',
   angleTemplate: 'catalogs/angle-templates.json',
+  productionNote: 'catalogs/notes.json',
+  matchPlan: 'catalogs/match-plans.json',
 } as const;
 
 type CatalogKind = keyof typeof CATALOG_FILES;
@@ -51,6 +53,8 @@ const CATALOG_KINDS: readonly CatalogKind[] = [
   'finish',
   'beat',
   'angleTemplate',
+  'productionNote',
+  'matchPlan',
 ];
 
 /** The mini world with the shipped catalogs added to its base pack, each file edited by `edit`. */
@@ -93,7 +97,13 @@ function load(rawPacks: readonly RawPack[]) {
 /** Adds a completed show with a won match and an angle carrying the given keys. */
 function addShow(
   world: LoadedWorld['world'],
-  keys: { matchTypeKey: string; methodKey: string; angleTypeKey: string },
+  keys: {
+    matchTypeKey: string;
+    methodKey: string;
+    angleTypeKey: string;
+    noteKeys?: readonly string[];
+    planKey?: string | null;
+  },
 ): void {
   const promotion = world.tables.promotions.values()[0];
   const region = world.tables.regions.values()[0];
@@ -142,9 +152,12 @@ function addShow(
       match: {
         matchTypeKey: parseContentKey(keys.matchTypeKey),
         stipulationKeys: [],
-        noteKeys: [],
+        noteKeys: (keys.noteKeys ?? []).map((key) => parseContentKey(key)),
         spotPersonIds: [],
-        planKey: null,
+        planKey:
+          keys.planKey === undefined || keys.planKey === null
+            ? null
+            : parseContentKey(keys.planKey),
         titleIds: [],
         finishKey: null,
       },
@@ -207,6 +220,66 @@ describe('segment-keys', () => {
       ]),
     );
     expect(issues).toHaveLength(3);
+  });
+
+  it('passes a match whose notes and plan are in the shipped catalogs', async () => {
+    const { world, content } = load(await miniWorldWithCatalogs());
+    addShow(world, {
+      matchTypeKey: 'match.singles',
+      methodKey: 'method.pinfall',
+      angleTypeKey: 'angle.promo',
+      noteKeys: ['note.entrance', 'note.effects'],
+      planKey: 'plan.technical-showcase',
+    });
+    expect(segmentKeys.check(world, content).map(formatIssue)).toEqual([]);
+  });
+
+  it('reports an unknown note with the segment and noteKeys index', async () => {
+    const { world, content } = load(await miniWorldWithCatalogs());
+    addShow(world, {
+      matchTypeKey: 'match.singles',
+      methodKey: 'method.pinfall',
+      angleTypeKey: 'angle.promo',
+      noteKeys: ['note.entrance', 'note.fireworks'],
+    });
+    const match = world.tables.segments.values().find((segment) => segment.kind === 'match');
+    const issues = segmentKeys.check(world, content);
+    expect(issues.map((issue) => [issue.severity, issue.code, issue.path])).toEqual([
+      ['error', 'segment-keys', ['segments', match?.id, 'match', 'noteKeys', 1]],
+    ]);
+    expect(issues[0]?.message).toContain('note.fireworks');
+  });
+
+  it('reports an unknown plan with the segment and planKey', async () => {
+    const { world, content } = load(await miniWorldWithCatalogs());
+    addShow(world, {
+      matchTypeKey: 'match.singles',
+      methodKey: 'method.pinfall',
+      angleTypeKey: 'angle.promo',
+      planKey: 'plan.dance-off',
+    });
+    const match = world.tables.segments.values().find((segment) => segment.kind === 'match');
+    const issues = segmentKeys.check(world, content);
+    expect(issues.map((issue) => [issue.severity, issue.code, issue.path])).toEqual([
+      ['error', 'segment-keys', ['segments', match?.id, 'match', 'planKey']],
+    ]);
+    expect(issues[0]?.message).toContain('plan.dance-off');
+  });
+
+  it('reports a note given twice on one match', async () => {
+    const { world, content } = load(await miniWorldWithCatalogs());
+    addShow(world, {
+      matchTypeKey: 'match.singles',
+      methodKey: 'method.pinfall',
+      angleTypeKey: 'angle.promo',
+      noteKeys: ['note.entrance', 'note.entrance'],
+    });
+    const match = world.tables.segments.values().find((segment) => segment.kind === 'match');
+    const issues = segmentKeys.check(world, content);
+    expect(issues.map((issue) => [issue.severity, issue.code, issue.path])).toEqual([
+      ['error', 'segment-keys', ['segments', match?.id, 'match', 'noteKeys', 1]],
+    ]);
+    expect(issues[0]?.message).toContain('already given');
   });
 
   it('checks no segment keys when the packs define no catalogs', async () => {
