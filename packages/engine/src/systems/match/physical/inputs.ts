@@ -26,6 +26,7 @@ import type { SegmentKind } from '../../../model/entities/segment';
 import type { GameWorldView } from '../../../model/tables';
 import { slotRoleInput } from '../../shows/context';
 import type { EngineTunables } from '../../tunables';
+import { segmentDurationShifts } from '../options/durationShifts';
 import { durationClassOf, slotRoleOf, type DurationClass } from '../slots';
 
 /** One person in a segment, by role. */
@@ -268,7 +269,12 @@ export function segmentSpecFromWorld(
     importance: instance.importance,
     kind: 'match',
     durationClass: durationClassOf(
-      { role, matchType, booked: segment.bookedTime ?? null },
+      {
+        role,
+        matchType,
+        booked: segment.bookedTime ?? null,
+        shifts: segmentDurationShifts(read, segment),
+      },
       slotDeps,
     ).value,
     sides,
