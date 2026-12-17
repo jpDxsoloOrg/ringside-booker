@@ -1051,6 +1051,26 @@ export {
   type OptionRiskFactorInputs,
   type OptionRiskKind,
 } from './formulas/optionRiskFactor';
+export {
+  NOT_ON_ROSTER,
+  NO_HISTORY_DETAIL,
+  PLAN_REQUIREMENTS_DOC_REF,
+  REQUIREMENT_MET_REASON,
+  REQUIREMENT_MISSED_REASON,
+  STYLE_MISS_REASON,
+  checkRequirement,
+  isStyleRequirement,
+  planPushRank,
+  type PlanCastMember,
+  type PlanRequirementCheck,
+  type PlanRequirementContext,
+} from './options/planRequirements';
+export {
+  countPlanUses,
+  recentCompletedShows,
+  type PlanUseCount,
+  type PlanUseQuery,
+} from './options/planReuse';
 
 // Production notes (MTCH7-04): their tunables, the note effect and note cost formulas and the risk
 // the notes bring. Design: docs/design/match-options.md.
