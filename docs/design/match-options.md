@@ -168,3 +168,56 @@ calls `simpleInputsNote(calc, dropped)` (`options/policyLine.ts`), which adds
 "Rival rules: production notes and match plans are ignored (simple booking
 inputs)" once per stage trace, so the Why? panel says why a rival's notes did
 nothing. MTCH7 never branches on "is AI".
+
+## Duration shift
+
+MTCH7-03 (D-10). An Endurance Match or Best of Three Falls makes a match run one
+duration class longer, and Quickfire makes it run one class shorter. Stamina and
+psychology demands then follow the new class, and the booker still never enters
+minutes. The shift is the stipulation's catalog `durationShift` (−1, 0 or +1).
+
+**Where it is counted.** `durationShiftsOf(stipulations)`
+(`systems/match/options/durationShifts.ts`) turns a match's stipulations into
+`{ label, steps }` lines, one per stipulation in the segment's order and labelled
+with its name. MTCH1's `durationClassOf({ role, matchType, booked?, shifts? })`
+(`systems/match/slots.ts`) takes them as the optional `shifts` input:
+
+1. Start from the role's class, or the time the booker set (EVT4-08).
+2. Add up the match type's own shift and every stipulation's steps.
+3. Keep the sum between −1 and +1: "a slot moves at most one duration class".
+   This limit is a fixed rule (a `constantOf` in the trace), not a tunable.
+4. Move the class by that net shift, never past Short or Long.
+5. The main event always stays Long. A net shift down there reads "Main event
+   stays long".
+
+`netDurationShift(lines)` is step 2 and step 3 as a traced number. The decision
+includes it as its "Duration shift" line, with one line per thing that moves the
+class ("Endurance Match: one class longer").
+
+**What the Why? panel says.** With one thing moving the slot, the line names it:
+"Endurance Match: one class longer (Standard → Long)" or "Quickfire: one class
+shorter (Standard → Short)". With several, it reads "Together: one class longer
+(Short → Standard)". If they cancel out, it says "The shifts cancel out: Midcard
+→ Standard". If the class is already at the edge, it says "…, but Long is already
+the longest".
+
+**Additive.** With no `shifts` input, an empty list or only 0-step stipulations,
+`durationClassOf` gives exactly the class and trace it gave before MTCH7-03. A
+talking segment ignores `shifts`.
+
+**Who passes them.** Every caller that has a match passes its stipulations' shifts:
+
+- the rating (`rateSegment`, for both the lab preview and show night);
+- the lab's physical toll preview and the stored segment's physical toll;
+- `booking.card`;
+- show time (`segmentDurationOf`) and the AI's lengthening step;
+- the show-night finish rules;
+- the results view.
+
+`match.slotInfo` takes an optional `stipulationKeys`, and `match.slotRoles` takes
+an optional `stipulationKeys` with one list per slot, so the lab's chip moves
+before Run. A key the catalog does not have is skipped.
+
+**Show time.** A stipulation's shift counts as part of the slot's usual class, not
+as a booked step. So an endurance match uses a Long slot's time units against the
+show's time, but it does not count as the booker extending the card.

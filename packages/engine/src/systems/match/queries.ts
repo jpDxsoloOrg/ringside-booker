@@ -7,7 +7,8 @@
  * - `match.slotRoles`: the role, duration class and weight of every slot of a show format, with
  *   the traces inline (a query cannot store traces).
  * - `match.slotInfo` (MTCH1-07): the duration class and weight one slot role gives a segment of a
- *   given kind and type, with their traces, for the Match lab's chips before a Run.
+ *   given kind and type (and, MTCH7-03, stipulations), with their traces, for the Match lab's
+ *   chips before a Run.
  *
  * - `match.finishes` (MTCH2): the finishes a match of a given type and side count may end with,
  *   with their effects, title flag and methods. Design: docs/design/match-finishes.md.
@@ -43,6 +44,7 @@ import {
   type MatchTypeDef,
 } from '../../model/catalogs';
 import type { BeatStat } from './angles/beatStats';
+import { stipulationDurationShifts } from './options/durationShifts';
 import { defaultSettingOf, settingDurationShifter, settingsOfAngleType } from './angles/settings';
 import {
   ANGLE_SETTINGS,
@@ -210,6 +212,12 @@ export interface SlotRolesArgs {
    * or an empty slot. Omitted, no slot is shifted.
    */
   matchTypeKeys?: (ContentKey | null)[] | undefined;
+  /**
+   * MTCH7-03: one entry per slot, pre-show first: the match's stipulations, which may move its
+   * class (an Endurance Match one class longer). Omitted, or an empty entry: none. Unknown keys
+   * are skipped.
+   */
+  stipulationKeys?: ContentKey[][] | undefined;
 }
 
 /** One slot of a show format. Nothing here is stored; it is derived from the position. */
@@ -240,6 +248,11 @@ export interface SlotInfoArgs {
   setting?: AngleSetting | undefined;
   /** EVT4-08: the time the booker set; left out = the role's usual time. */
   bookedTime?: DurationClass | undefined;
+  /**
+   * MTCH7-03: the match's stipulations, so the lab's chip moves before Run (an Endurance Match one
+   * class longer). Left out: none. Ignored for a talking segment; unknown keys are skipped.
+   */
+  stipulationKeys?: ContentKey[] | undefined;
 }
 
 /** `match.slotInfo`: what one slot role gives a segment, with the rules that decided it. */
@@ -411,12 +424,19 @@ const slotRolesArgs = z
     slots: z.number().int().min(SLOT_ROLES_MIN_SLOTS).max(SLOT_ROLES_MAX_SLOTS),
     preShowSlots: z.number().int().min(0).max(SLOT_ROLES_MAX_PRE_SHOW_SLOTS),
     matchTypeKeys: z.array(zContentKey.nullable()).optional(),
+    stipulationKeys: z.array(z.array(zContentKey)).optional(),
   })
   .refine(
     (args) =>
       args.matchTypeKeys === undefined ||
       args.matchTypeKeys.length === args.slots + args.preShowSlots,
     { error: 'must have one entry per slot, pre-show first', path: ['matchTypeKeys'] },
+  )
+  .refine(
+    (args) =>
+      args.stipulationKeys === undefined ||
+      args.stipulationKeys.length === args.slots + args.preShowSlots,
+    { error: 'must have one entry per slot, pre-show first', path: ['stipulationKeys'] },
   );
 
 interface SlotPlace {
@@ -467,7 +487,11 @@ export const slotRolesQuery: QueryDefinition<'match.slotRoles'> = defineQuery('m
     return places.map((place, index) => {
       const role = slotRoleOf({ ...place, slots: args.slots }, deps);
       const duration = durationClassOf(
-        { role: role.value, matchType: matchTypes[index] ?? null },
+        {
+          role: role.value,
+          matchType: matchTypes[index] ?? null,
+          shifts: stipulationDurationShifts(ctx.read, args.stipulationKeys?.[index]),
+        },
         deps,
       );
       const weight = slotWeightOf({ role: role.value }, deps);
@@ -494,6 +518,7 @@ const slotInfoArgs = z.strictObject({
   setting: z.enum(ANGLE_SETTINGS).optional(),
   /** EVT4-08: the time the booker set; left out = the role's usual time. */
   bookedTime: z.enum(DURATION_CLASSES).optional(),
+  stipulationKeys: z.array(zContentKey).optional(),
 });
 
 /**
@@ -527,7 +552,13 @@ export const slotInfoQuery: QueryDefinition<'match.slotInfo'> = defineQuery('mat
         ? settingDurationShifter(args.setting, ctx.tunables)
         : matchType;
     const duration = durationClassOf(
-      { role: args.slotRole, matchType: shifter, booked: args.bookedTime ?? null },
+      {
+        role: args.slotRole,
+        matchType: shifter,
+        booked: args.bookedTime ?? null,
+        shifts:
+          args.kind === 'match' ? stipulationDurationShifts(ctx.read, args.stipulationKeys) : [],
+      },
       deps,
     );
     const weight = slotWeightOf({ role: args.slotRole }, deps);

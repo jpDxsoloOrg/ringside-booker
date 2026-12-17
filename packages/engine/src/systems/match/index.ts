@@ -53,11 +53,15 @@ export {
   SLOT_ROLES,
   SLOT_ROLE_LABELS,
   SLOTS_DOC_REF,
+  DURATION_SHIFT_DOC_REF,
+  MAX_DURATION_SHIFT_REASON,
   durationClassOf,
+  netDurationShift,
   slotRoleOf,
   slotWeightOf,
   type DurationClass,
   type DurationClassInputs,
+  type DurationShiftLine,
   type SlotDeps,
   type SlotPosition,
   type SlotRole,
@@ -714,6 +718,12 @@ export {
   type EffectChip,
   type EffectChipLabel,
 } from './options/chips';
+// Duration shift from stipulations (MTCH7-03, D-10). Design: docs/design/match-options.md.
+export {
+  durationShiftsOf,
+  segmentDurationShifts,
+  stipulationDurationShifts,
+} from './options/durationShifts';
 export {
   NO_OPTION_CATALOGS_MESSAGE,
   OPTION_LIMITS,
