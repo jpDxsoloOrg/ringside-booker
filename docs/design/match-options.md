@@ -125,6 +125,47 @@ A game started before match options existed has none of the three catalogs: the 
 
 `limits` holds the most stipulations and notes one match may carry. Until the MTCH7 tunables own them, they are the constants in `options/queries.ts` (`OPTION_LIMITS`).
 
+## Stipulation effect
+
+`stipulationEffect` (`formulas/stipulationEffect.ts`) takes the work rate or the crowd before stipulations and returns it after them. For each stipulation, in segment order:
+
+```
+share           = first stipulation ? 1 : match.stipulation.secondaryShare
+effectiveFactor = 1 + (factor − 1) × match.stipulation.effectScale × promotion fit × share
+value           = value × effectiveFactor + add × match.stipulation.effectScale × share
+```
+
+`factor` and `add` are the stipulation's catalog numbers for the part being moved. The promotion fit is its `promotionStyleFit` for the show's promotion style, 1 when left out. It scales the distance from neutral, so a fit below 1 weakens an effect and never flips it.
+
+The crowd also loses points, whatever the effect scale:
+
+- `match.stipulation.missingNotePenalty` for each stipulation that expects production notes and has none of them ("Ladder match with no major spot or stunt");
+- `match.stipulation.belowPushPenalty` per worker below the card position a stipulation expects ("Elimination Cage expects bigger names: 2 workers below upper card").
+
+Nothing is clamped here; the work rate and crowd stages do that.
+
+## Style fit
+
+`styleFit` (`formulas/styleFit.ts`) gives the work rate one stipulation's favoured styles add:
+
+```
+delta = match.stipulation.effectScale × share × (favoured workers × match.stipulation.styleFitBonus) / workers
+```
+
+`workers` is everyone in the match. Styles only ever add a bonus: a disfavoured style counts the same as a neutral one, and the trace says the worker "gets no style bonus here". There is no style penalty tunable.
+
+## Trait reactions
+
+`traitReaction` (`formulas/traitReaction.ts`) gives the work rate that loving or refusing something about a match adds or costs:
+
+```
+delta = (loves × match.traitReaction.loves − refuses × match.traitReaction.refuses) / competitors
+```
+
+Each reacting worker has a line of their own ("<name> refuses hardcore −6"). The result is already averaged over the competitors, so it belongs to the match's work rate and must not also run per worker. It reads public traits only and never changes morale. Match plans use the same formula (MTCH7-05).
+
+The three formulas are not yet part of the rating: registering them as rating modifiers is the rest of MTCH7-03.
+
 ## Where options live
 
 MTCH7-02 stores a match's options. They have one shape, whether they sit in the
@@ -208,3 +249,148 @@ MTCH7-05. A plan wears out when it is used again and again. `countPlanUses(read,
 Unlike the older design in notes 01 §5.5, repeats on the same card count. Only indexes are read, never a scan of `segments`, so the cost grows with the lookback and the card, not with the save.
 
 `planReuseFactor` (`formulas/planReuse.ts`) turns the total into the factor: 1 for 0 uses, `match.plan.reuseFactor1` for 1, `match.plan.reuseFactor2` for 2 and `match.plan.reuseFactor3Plus` for 3 or more, with the line "Used 1× in recent shows and 1× on this card".
+
+## Production notes
+
+MTCH7-04. A production note is what the booker asks of the crew and the
+workers: a major spot, a stunt, an elaborate entrance, special effects, "let it
+get chaotic" or "keep it safe". Each moves work rate and crowd, some change
+risk, and most cost money. The numbers live in the catalog (see
+[Production note fields](#production-note-fields)); the scales and caps are the
+`Production notes` tunables.
+
+### Note effect
+
+`noteEffect` (`systems/match/formulas/noteEffect.ts`) gives the work rate or
+crowd stage value after every note. With `s = match.notes.effectScale`, per
+note in segment order:
+
+```
+work rate:  value = value × (1 + (factor − 1) × s) + add × s
+            then, if blendTowardCrowd > 0:
+            value += (max(crowdBefore, value) − value) × min(1, blendTowardCrowd × s)
+crowd:      value += add × s × pyroShare
+            pyroShare = pyroCapped ? min(1, pyroLevel / match.notes.effectsFullPyro) : 1
+both:       value −= longSlotPenalty × s, in a long slot only
+```
+
+Each note leaves a "Production note: <name>" line. The chaotic blend ("Chaotic:
+the crowd's energy carries the match") pulls work rate toward a higher crowd
+score; its strength is capped at 1, so even at a large effect scale the work
+rate meets the crowd and never passes it. A long slot adds "Chaos is hard to
+sustain in a long slot". Nothing is clamped here: the stages keep their own
+finish after every modifier.
+
+### Pyro cap
+
+Special effects (`pyroCapped: true`) are capped by the promotion's pyro
+production level (`promotions.production.pyro`, 0..10). They reach full
+strength at `match.notes.effectsFullPyro` (6) and give a share below it, with
+the line "Special effects capped by pyro <level>/<full>". At pyro 0 they add
+nothing and the line says "No pyro budget: effects add nothing". Production is
+a visible ceiling: the lab warns before the show (see below).
+
+### Spot workers
+
+A note with `spotWorkers` (the major spot) needs between `min` and `max` of the
+match's competitors named in `spotPersonIds`. Its `spotRisk` reaches only them,
+as a risk contribution with the source "<note name> (spot workers)"; its `risk`
+reaches every competitor. "Keep it safe" only switches MTCH4's keep-it-safe on
+(`keepItSafe: true`, no multipliers), so its factors are applied once, by
+MTCH4. `noteRiskContributions` (`options/noteRisk.ts`) builds these; nothing is
+applied here.
+
+### Note issues
+
+`noteIssues(draft, notes, tunables)` (`options/noteIssues.ts`) returns
+`OptionIssue`s (`{ code, severity, message }`, `options/issues.ts`). The lab
+shows them before the show; booking refuses the errors (MTCH7-07).
+
+| Code                          | Severity | When                                                                                          |
+| ----------------------------- | -------- | --------------------------------------------------------------------------------------------- |
+| `note.tooMany`                | error    | more notes than `match.notes.maxPerMatch`                                                     |
+| `note.conflict`               | error    | two notes that exclude each other (once per pair)                                             |
+| `note.spotWorkersMissing`     | error    | a spot note with fewer spot workers than its `min`                                            |
+| `note.tooManySpotWorkers`     | error    | a spot note with more spot workers than its `max`                                             |
+| `note.spotWorkerNotCompeting` | error    | a spot worker who is not a competitor (the same rule as the save)                             |
+| `note.noPyro`                 | warning  | special effects with pyro 0: "Your promotion has no pyro budget: special effects add nothing" |
+
+## Note costs
+
+### Note cost
+
+`noteCost` (`systems/match/formulas/noteCost.ts`) is the one cost formula:
+
+```
+cost = baseCost × match.notes.costFactor.<importance> × match.notes.costScale
+```
+
+`baseCost` is whole currency units in the catalog and is converted with
+`fromWhole`; the result is rounded to whole units and returned in cents, with
+trace unit `money`. The importance factors are house 0.25, minor 0.5, regular 1,
+major 1.75 and flagship 2.5, so a major spot (12,000) costs 12,000 at a regular
+show and 30,000 at a flagship. A note that costs nothing says "No production
+cost".
+
+`noteCostsOf(segmentOptions, importance, tunables)` (`options/noteCosts.ts`)
+gives one `{ noteKey, name, amount, trace }` row per note, in segment order,
+leaving out notes that cost nothing. Notes the rival shortcut dropped are not in
+`segmentOptionsOf`'s notes, so a rival is never billed for a note that did
+nothing.
+
+A note's cost is **charged once, through the ledger, when the show runs**
+(MTCH7-07, through ECO1's `postMoney`). Until then `NOTE_COSTS_CHARGED` is
+`false` and the lab shows the amounts as "would cost".
+
+## Duration shift
+
+MTCH7-03 (D-10). An Endurance Match or Best of Three Falls makes a match run one
+duration class longer, and Quickfire makes it run one class shorter. Stamina and
+psychology demands then follow the new class, and the booker still never enters
+minutes. The shift is the stipulation's catalog `durationShift` (−1, 0 or +1).
+
+**Where it is counted.** `durationShiftsOf(stipulations)`
+(`systems/match/options/durationShifts.ts`) turns a match's stipulations into
+`{ label, steps }` lines, one per stipulation in the segment's order and labelled
+with its name. MTCH1's `durationClassOf({ role, matchType, booked?, shifts? })`
+(`systems/match/slots.ts`) takes them as the optional `shifts` input:
+
+1. Start from the role's class, or the time the booker set (EVT4-08).
+2. Add up the match type's own shift and every stipulation's steps.
+3. Keep the sum between −1 and +1: "a slot moves at most one duration class".
+   This limit is a fixed rule (a `constantOf` in the trace), not a tunable.
+4. Move the class by that net shift, never past Short or Long.
+5. The main event always stays Long. A net shift down there reads "Main event
+   stays long".
+
+`netDurationShift(lines)` is step 2 and step 3 as a traced number. The decision
+includes it as its "Duration shift" line, with one line per thing that moves the
+class ("Endurance Match: one class longer").
+
+**What the Why? panel says.** With one thing moving the slot, the line names it:
+"Endurance Match: one class longer (Standard → Long)" or "Quickfire: one class
+shorter (Standard → Short)". With several, it reads "Together: one class longer
+(Short → Standard)". If they cancel out, it says "The shifts cancel out: Midcard
+→ Standard". If the class is already at the edge, it says "…, but Long is already
+the longest".
+
+**Additive.** With no `shifts` input, an empty list or only 0-step stipulations,
+`durationClassOf` gives exactly the class and trace it gave before MTCH7-03. A
+talking segment ignores `shifts`.
+
+**Who passes them.** Every caller that has a match passes its stipulations' shifts:
+
+- the rating (`rateSegment`, for both the lab preview and show night);
+- the lab's physical toll preview and the stored segment's physical toll;
+- `booking.card`;
+- show time (`segmentDurationOf`) and the AI's lengthening step;
+- the show-night finish rules;
+- the results view.
+
+`match.slotInfo` takes an optional `stipulationKeys`, and `match.slotRoles` takes
+an optional `stipulationKeys` with one list per slot, so the lab's chip moves
+before Run. A key the catalog does not have is skipped.
+
+**Show time.** A stipulation's shift counts as part of the slot's usual class, not
+as a booked step. So an endurance match uses a Long slot's time units against the
+show's time, but it does not count as the booker extending the card.

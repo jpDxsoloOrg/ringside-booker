@@ -177,6 +177,36 @@ describe('match.slotInfo', () => {
     ]);
   });
 
+  it('moves the class by the stipulations before Run (MTCH7-03)', () => {
+    const engine = engineWith(TEST_CATALOGS);
+    const ask = (slotRole: 'midcard' | 'mainEvent', keys: string[] | undefined) => {
+      const result = engine.query(
+        'match.slotInfo',
+        {
+          slotRole,
+          kind: 'match',
+          typeKey: parseContentKey('match.singles'),
+          ...(keys === undefined ? {} : { stipulationKeys: keys.map(parseContentKey) }),
+        },
+        PLAYER,
+      );
+      if (!result.ok) {
+        throw new Error(JSON.stringify(result.reasons));
+      }
+      return result.data;
+    };
+    expect(ask('midcard', undefined).durationLabel).toBe('Standard');
+    expect(ask('midcard', ['stipulation.endurance']).durationLabel).toBe('Long');
+    expect(ask('midcard', ['stipulation.quickfire']).durationLabel).toBe('Short');
+    expect(ask('mainEvent', ['stipulation.quickfire']).durationLabel).toBe('Long');
+    expect(
+      ask('midcard', ['stipulation.endurance', 'stipulation.best-of-three-falls']).durationLabel,
+    ).toBe('Long');
+    expect(ask('midcard', ['stipulation.nope']).durationLabel).toBe('Standard');
+    expect(ask('midcard', ['stipulation.hardcore'])).toEqual(ask('midcard', undefined));
+    expectSerialisable(ask('midcard', ['stipulation.endurance']));
+  });
+
   it('refuses a match with no or an unknown match type', () => {
     const engine = engineWith(TEST_CATALOGS);
     const missing = engine.query('match.slotInfo', { slotRole: 'opener', kind: 'match' }, PLAYER);
@@ -254,6 +284,34 @@ describe('match.slotRoles', () => {
       throw new Error(JSON.stringify(result.reasons));
     }
     expect(result.data.map((row) => row.durationLabel)).toEqual(['Short', 'Long', 'Long']);
+  });
+
+  it('shifts slots by their stipulations (MTCH7-03)', () => {
+    const singles = parseContentKey('match.singles');
+    const result = engineWith(TEST_CATALOGS).query(
+      'match.slotRoles',
+      {
+        slots: 3,
+        preShowSlots: 0,
+        matchTypeKeys: [singles, singles, singles],
+        stipulationKeys: [
+          [parseContentKey('stipulation.quickfire')],
+          [parseContentKey('stipulation.endurance')],
+          [parseContentKey('stipulation.quickfire')],
+        ],
+      },
+      OMNISCIENT,
+    );
+    if (!result.ok) {
+      throw new Error(JSON.stringify(result.reasons));
+    }
+    expect(result.data.map((row) => row.durationLabel)).toEqual(['Short', 'Long', 'Long']);
+    const wrongLength = engineWith(TEST_CATALOGS).queryRaw(
+      'match.slotRoles',
+      { slots: 3, preShowSlots: 0, stipulationKeys: [[]] },
+      PLAYER,
+    );
+    expect(wrongLength.ok).toBe(false);
   });
 
   it('names the index of an unknown match type', () => {

@@ -27,6 +27,7 @@ import { matchTypeOf } from '../../../model/catalogs';
 import { zId } from '../../../model/primitives';
 import type { Traced } from '../../../core/trace';
 import { registerPreviewExtension, type PreviewExtensionContext } from '../previewExtensions';
+import { stipulationDurationShifts } from '../options/durationShifts';
 import { durationClassOf, type DurationClass } from '../slots';
 import { conditionLostTrace } from './apply';
 import { injuryPolicyFor } from './injuries';
@@ -151,7 +152,12 @@ export function labSegmentSpec(
     importance: draft.importance,
     kind: draft.kind,
     durationClass: durationClassOf(
-      { role: draft.slotRole, matchType, booked: draft.bookedTime ?? null },
+      {
+        role: draft.slotRole,
+        matchType,
+        booked: draft.bookedTime ?? null,
+        shifts: stipulationDurationShifts(read, draft.options?.stipulationKeys),
+      },
       { tunables },
     ).value,
     sides,

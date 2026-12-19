@@ -562,6 +562,27 @@ style and body part default, is in
 | `match.injury.maxChance`                        | number  | probability       | Highest injury chance one worker can have in one match (0.2)                          |
 | `match.injury.maxPerSegment`                    | integer | count             | Most workers injured in one segment (1; 0 means nobody)                               |
 
+### Production notes tunables
+
+How many production notes one match may carry, how strongly they move work
+rate and crowd, the pyro level at which special effects reach full strength,
+and what a note costs at each size of show (MTCH7-04), in
+`systems/match/options/noteTunables.ts`, category `Production notes`. See
+[match-options.md](match-options.md#note-effect) and
+[match-options.md](match-options.md#note-cost).
+
+| Key                               | Kind    | Default | Range | Unit       | What it does                                                       |
+| --------------------------------- | ------- | ------- | ----- | ---------- | ------------------------------------------------------------------ |
+| `match.notes.maxPerMatch`         | integer | 3       | 0–6   | count      | Most production notes one match may carry                          |
+| `match.notes.effectScale`         | number  | 1       | 0–3   | multiplier | How strongly production notes move work rate and crowd             |
+| `match.notes.effectsFullPyro`     | integer | 6       | 1–10  | points     | Pyro production level at which special effects reach full strength |
+| `match.notes.costScale`           | number  | 1       | 0–10  | multiplier | Scales what every production note costs                            |
+| `match.notes.costFactor.house`    | number  | 0.25    | 0–10  | multiplier | What a production note costs at a house show                       |
+| `match.notes.costFactor.minor`    | number  | 0.5     | 0–10  | multiplier | What a production note costs at a minor show                       |
+| `match.notes.costFactor.regular`  | number  | 1       | 0–10  | multiplier | What a production note costs at a regular show                     |
+| `match.notes.costFactor.major`    | number  | 1.75    | 0–10  | multiplier | What a production note costs at a major show                       |
+| `match.notes.costFactor.flagship` | number  | 2.5     | 0–10  | multiplier | What a production note costs at a flagship show                    |
+
 ## Shows tunables
 
 Show night's numbers (EVT3), in `systems/shows/tunables.ts`, category `Shows`.
@@ -1582,3 +1603,19 @@ TRD-01 and TRD-03, in `systems/trades/tunables.ts`, category `Trades`. See
 | `trades.rivalOffer.rivalsTried`    | integer | 6       | 1–50             | count       | Rivals looked at when one wants to offer a trade (keeps big worlds cheap)                                                                    |
 | `trades.rivalOffer.cashShare`      | number  | 0.5     | 0–1              | ratio       | Share of its spare value a rival adds as cash to make its own offer attractive                                                               |
 | `trades.history.keepDays`          | integer | 180     | 7–3650           | days        | Days a closed trade stays on file                                                                                                            |
+
+## Stipulation tunables
+
+MTCH7-03, in `systems/match/options/tunables.ts`, category `Stipulations`. See
+[match-options.md](match-options.md#stipulation-effect).
+
+| Key                                    | Kind    | Default | Range | Unit       | What it does                                                                                                            |
+| -------------------------------------- | ------- | ------- | ----- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `match.stipulation.maxPerMatch`        | integer | 2       | 0–5   | count      | Most stipulations one match may carry; 0 allows none                                                                    |
+| `match.stipulation.effectScale`        | number  | 1       | 0–3   | multiplier | How strongly stipulation effects and style bonuses count; 0 turns them off                                              |
+| `match.stipulation.secondaryShare`     | number  | 0.5     | 0–1   | ratio      | How much the second and later stipulations of a match count                                                             |
+| `match.stipulation.styleFitBonus`      | number  | 2       | 0–10  | points     | Work rate a wrestler whose style suits the stipulation adds, before averaging ([style fit](match-options.md#style-fit)) |
+| `match.stipulation.missingNotePenalty` | number  | 4       | 0–20  | points     | Crowd lost when a stipulation has none of the production notes it is built around                                       |
+| `match.stipulation.belowPushPenalty`   | number  | 2       | 0–10  | points     | Crowd lost per worker below the card position a stipulation expects                                                     |
+| `match.traitReaction.loves`            | number  | 2       | 0–10  | points     | Work rate a wrestler who loves the match adds, before averaging ([trait reactions](match-options.md#trait-reactions))   |
+| `match.traitReaction.refuses`          | number  | 6       | 0–20  | points     | Work rate a wrestler who refuses the match costs, before averaging                                                      |
