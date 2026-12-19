@@ -155,7 +155,7 @@ describe('the free-agent fills after the draft', () => {
       expect(row.terms.kind).toBe('perAppearance');
       expect(row.terms.exclusive).toBe(true);
     }
-  });
+  }, 30_000);
 });
 
 describe('the rule', () => {

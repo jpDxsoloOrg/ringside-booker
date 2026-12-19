@@ -18,8 +18,8 @@ import type { RiskContribution } from '../physical/riskModifiers';
 export type NoteRiskSource = Pick<NoteEntry, 'name' | 'risk' | 'spotRisk' | 'keepItSafe'>;
 
 /** The source line of the risk a note puts on its spot workers. */
-export function majorSpotSource(noteName: string): string {
-  return `Major spot: ${noteName}`;
+export function spotWorkersSource(noteName: string): string {
+  return `${noteName} (spot workers)`;
 }
 
 function isNeutral(risk: OptionRisk): boolean {
@@ -63,7 +63,7 @@ export function noteRiskContributions(
     }
     if (!isNeutral(note.spotRisk) && spotPersonIds.length > 0) {
       contributions.push(
-        contributionOf(majorSpotSource(note.name), [...spotPersonIds], note.spotRisk),
+        contributionOf(spotWorkersSource(note.name), [...spotPersonIds], note.spotRisk),
       );
     }
   }
