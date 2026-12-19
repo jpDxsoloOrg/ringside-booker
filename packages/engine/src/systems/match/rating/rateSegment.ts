@@ -33,8 +33,10 @@ import {
   slotRoleOf,
   slotWeightOf,
   type DurationClass,
+  type DurationShiftLine,
   type SlotRole,
 } from '../slots';
+import { stipulationDurationShifts } from '../options/durationShifts';
 import './builtins';
 import type { RatingContext, RatingMode } from './context';
 import { ratingPolicyFor } from './policy';
@@ -195,12 +197,19 @@ function slotDerivation(
   tunables: EngineTunables,
   setting: AngleSetting | undefined,
   booked: DurationClass | null,
+  shifts: readonly DurationShiftLine[],
 ): SlotDerivation {
   const role = roleTrace.value;
   // MTCH5-08: a backstage or pre-taped talking segment shifts by its setting instead.
   const shifter =
     matchType ?? (setting === undefined ? null : settingDurationShifter(setting, tunables));
-  const inputs = { role, matchType: shifter, booked };
+  // MTCH7-03: a match's stipulations may move the class one step as well.
+  const inputs = {
+    role,
+    matchType: shifter,
+    booked,
+    shifts: matchType === undefined ? [] : shifts,
+  };
   const durationTrace = durationClassOf(inputs, { tunables });
   // EVT4-08: the slot's weight never depends on its time; only the class and expectation do.
   const weightTrace = slotWeightOf({ role }, { tunables });
@@ -251,6 +260,7 @@ export function rateSegment(
     tunables,
     input.kind === 'angle' ? input.angle?.setting : undefined,
     input.bookedTime ?? null,
+    stipulationDurationShifts(read, input.options?.stipulationKeys),
   );
   const ctx: RatingContext = {
     mode: options.mode ?? 'preview',

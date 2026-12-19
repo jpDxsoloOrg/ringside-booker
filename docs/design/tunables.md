@@ -1582,3 +1582,19 @@ TRD-01 and TRD-03, in `systems/trades/tunables.ts`, category `Trades`. See
 | `trades.rivalOffer.rivalsTried`    | integer | 6       | 1–50             | count       | Rivals looked at when one wants to offer a trade (keeps big worlds cheap)                                                                    |
 | `trades.rivalOffer.cashShare`      | number  | 0.5     | 0–1              | ratio       | Share of its spare value a rival adds as cash to make its own offer attractive                                                               |
 | `trades.history.keepDays`          | integer | 180     | 7–3650           | days        | Days a closed trade stays on file                                                                                                            |
+
+## Stipulation tunables
+
+MTCH7-03, in `systems/match/options/tunables.ts`, category `Stipulations`. See
+[match-options.md](match-options.md#stipulation-effect).
+
+| Key                                    | Kind    | Default | Range | Unit       | What it does                                                                                                            |
+| -------------------------------------- | ------- | ------- | ----- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `match.stipulation.maxPerMatch`        | integer | 2       | 0–5   | count      | Most stipulations one match may carry; 0 allows none                                                                    |
+| `match.stipulation.effectScale`        | number  | 1       | 0–3   | multiplier | How strongly stipulation effects and style bonuses count; 0 turns them off                                              |
+| `match.stipulation.secondaryShare`     | number  | 0.5     | 0–1   | ratio      | How much the second and later stipulations of a match count                                                             |
+| `match.stipulation.styleFitBonus`      | number  | 2       | 0–10  | points     | Work rate a wrestler whose style suits the stipulation adds, before averaging ([style fit](match-options.md#style-fit)) |
+| `match.stipulation.missingNotePenalty` | number  | 4       | 0–20  | points     | Crowd lost when a stipulation has none of the production notes it is built around                                       |
+| `match.stipulation.belowPushPenalty`   | number  | 2       | 0–10  | points     | Crowd lost per worker below the card position a stipulation expects                                                     |
+| `match.traitReaction.loves`            | number  | 2       | 0–10  | points     | Work rate a wrestler who loves the match adds, before averaging ([trait reactions](match-options.md#trait-reactions))   |
+| `match.traitReaction.refuses`          | number  | 6       | 0–20  | points     | Work rate a wrestler who refuses the match costs, before averaging                                                      |

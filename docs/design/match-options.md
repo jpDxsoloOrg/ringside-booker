@@ -125,6 +125,47 @@ A game started before match options existed has none of the three catalogs: the 
 
 `limits` holds the most stipulations and notes one match may carry. Until the MTCH7 tunables own them, they are the constants in `options/queries.ts` (`OPTION_LIMITS`).
 
+## Stipulation effect
+
+`stipulationEffect` (`formulas/stipulationEffect.ts`) takes the work rate or the crowd before stipulations and returns it after them. For each stipulation, in segment order:
+
+```
+share           = first stipulation ? 1 : match.stipulation.secondaryShare
+effectiveFactor = 1 + (factor − 1) × match.stipulation.effectScale × promotion fit × share
+value           = value × effectiveFactor + add × match.stipulation.effectScale × share
+```
+
+`factor` and `add` are the stipulation's catalog numbers for the part being moved. The promotion fit is its `promotionStyleFit` for the show's promotion style, 1 when left out. It scales the distance from neutral, so a fit below 1 weakens an effect and never flips it.
+
+The crowd also loses points, whatever the effect scale:
+
+- `match.stipulation.missingNotePenalty` for each stipulation that expects production notes and has none of them ("Ladder match with no major spot or stunt");
+- `match.stipulation.belowPushPenalty` per worker below the card position a stipulation expects ("Elimination Cage expects bigger names: 2 workers below upper card").
+
+Nothing is clamped here; the work rate and crowd stages do that.
+
+## Style fit
+
+`styleFit` (`formulas/styleFit.ts`) gives the work rate one stipulation's favoured styles add:
+
+```
+delta = match.stipulation.effectScale × share × (favoured workers × match.stipulation.styleFitBonus) / workers
+```
+
+`workers` is everyone in the match. Styles only ever add a bonus: a disfavoured style counts the same as a neutral one, and the trace says the worker "gets no style bonus here". There is no style penalty tunable.
+
+## Trait reactions
+
+`traitReaction` (`formulas/traitReaction.ts`) gives the work rate that loving or refusing something about a match adds or costs:
+
+```
+delta = (loves × match.traitReaction.loves − refuses × match.traitReaction.refuses) / competitors
+```
+
+Each reacting worker has a line of their own ("<name> refuses hardcore −6"). The result is already averaged over the competitors, so it belongs to the match's work rate and must not also run per worker. It reads public traits only and never changes morale. Match plans use the same formula (MTCH7-05).
+
+The three formulas are not yet part of the rating: registering them as rating modifiers is the rest of MTCH7-03.
+
 ## Where options live
 
 MTCH7-02 stores a match's options. They have one shape, whether they sit in the
@@ -168,3 +209,56 @@ calls `simpleInputsNote(calc, dropped)` (`options/policyLine.ts`), which adds
 "Rival rules: production notes and match plans are ignored (simple booking
 inputs)" once per stage trace, so the Why? panel says why a rival's notes did
 nothing. MTCH7 never branches on "is AI".
+
+## Duration shift
+
+MTCH7-03 (D-10). An Endurance Match or Best of Three Falls makes a match run one
+duration class longer, and Quickfire makes it run one class shorter. Stamina and
+psychology demands then follow the new class, and the booker still never enters
+minutes. The shift is the stipulation's catalog `durationShift` (−1, 0 or +1).
+
+**Where it is counted.** `durationShiftsOf(stipulations)`
+(`systems/match/options/durationShifts.ts`) turns a match's stipulations into
+`{ label, steps }` lines, one per stipulation in the segment's order and labelled
+with its name. MTCH1's `durationClassOf({ role, matchType, booked?, shifts? })`
+(`systems/match/slots.ts`) takes them as the optional `shifts` input:
+
+1. Start from the role's class, or the time the booker set (EVT4-08).
+2. Add up the match type's own shift and every stipulation's steps.
+3. Keep the sum between −1 and +1: "a slot moves at most one duration class".
+   This limit is a fixed rule (a `constantOf` in the trace), not a tunable.
+4. Move the class by that net shift, never past Short or Long.
+5. The main event always stays Long. A net shift down there reads "Main event
+   stays long".
+
+`netDurationShift(lines)` is step 2 and step 3 as a traced number. The decision
+includes it as its "Duration shift" line, with one line per thing that moves the
+class ("Endurance Match: one class longer").
+
+**What the Why? panel says.** With one thing moving the slot, the line names it:
+"Endurance Match: one class longer (Standard → Long)" or "Quickfire: one class
+shorter (Standard → Short)". With several, it reads "Together: one class longer
+(Short → Standard)". If they cancel out, it says "The shifts cancel out: Midcard
+→ Standard". If the class is already at the edge, it says "…, but Long is already
+the longest".
+
+**Additive.** With no `shifts` input, an empty list or only 0-step stipulations,
+`durationClassOf` gives exactly the class and trace it gave before MTCH7-03. A
+talking segment ignores `shifts`.
+
+**Who passes them.** Every caller that has a match passes its stipulations' shifts:
+
+- the rating (`rateSegment`, for both the lab preview and show night);
+- the lab's physical toll preview and the stored segment's physical toll;
+- `booking.card`;
+- show time (`segmentDurationOf`) and the AI's lengthening step;
+- the show-night finish rules;
+- the results view.
+
+`match.slotInfo` takes an optional `stipulationKeys`, and `match.slotRoles` takes
+an optional `stipulationKeys` with one list per slot, so the lab's chip moves
+before Run. A key the catalog does not have is skipped.
+
+**Show time.** A stipulation's shift counts as part of the slot's usual class, not
+as a booked step. So an endurance match uses a Long slot's time units against the
+show's time, but it does not count as the booker extending the card.

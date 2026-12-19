@@ -44,6 +44,7 @@ import { detailKeptNote } from '../history/note';
 import type { Participant, ParticipantRole } from '../../model/entities/participant';
 import { settingOf, type Segment, type SegmentKind } from '../../model/entities/segment';
 import { settingDurationShifter } from '../match/angles/settings';
+import { segmentDurationShifts } from '../match/options/durationShifts';
 import { talkLineOf } from '../match/angles/talkLine';
 import type { AngleSetting } from '../../model/entities/angle-setting';
 import type { TitleReign } from '../../model/entities/title-reign';
@@ -494,6 +495,7 @@ function segmentViewOf(
       role,
       matchType: isMatch ? matchType : settingDurationShifter(settingOf(segment), deps.tunables),
       booked: segment.bookedTime ?? null,
+      shifts: segmentDurationShifts(read, segment),
     },
     slotDeps,
   ).value;
