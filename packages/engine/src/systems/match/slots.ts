@@ -8,8 +8,8 @@
  * Design: docs/design/match-rating.md#slots.
  */
 
-import { startCalc, startDecision, type Traced } from '../../core/trace';
-import type { MatchTypeDef } from '../../model/catalogs';
+import { constantOf, startCalc, startDecision, type Decision, type Traced } from '../../core/trace';
+import type { DurationShift, MatchTypeDef } from '../../model/catalogs';
 import { DURATION_CLASSES, type DurationClass } from '../../model/duration-class';
 import type { EngineTunables, TunableKey } from '../tunables';
 
@@ -37,6 +37,10 @@ export const DURATION_CLASS_LABELS: Readonly<Record<DurationClass, string>> = {
 };
 
 export const SLOTS_DOC_REF = 'match-rating.md#slots';
+export const DURATION_SHIFT_DOC_REF = 'match-options.md#duration-shift';
+
+/** Why the net shift stops at one class (D-10). */
+export const MAX_DURATION_SHIFT_REASON = 'a slot moves at most one duration class';
 
 /** Where a segment sits. Slots are 1-based and counted separately for the pre-show. */
 export interface SlotPosition {
@@ -59,6 +63,19 @@ export interface DurationClassInputs {
    * event cannot be booked shorter than long.
    */
   booked?: DurationClass | null;
+  /**
+   * MTCH7-03: other things that move the class, such as the match's stipulations
+   * (`durationShiftsOf`). They count alongside the match type's own shift, and the net shift is
+   * at most one class either way. Left out or all 0: the class is decided exactly as before.
+   * Ignored for a talking segment.
+   */
+  shifts?: readonly DurationShiftLine[] | undefined;
+}
+
+/** One thing that moves a slot's duration class: "Endurance Match", one step longer. */
+export interface DurationShiftLine {
+  readonly label: string;
+  readonly steps: DurationShift;
 }
 
 /** What `slotWeightOf` needs. */
@@ -158,13 +175,19 @@ export function durationStepsBetween(from: DurationClass, durationClass: Duratio
   return DURATION_CLASSES.indexOf(durationClass) - DURATION_CLASSES.indexOf(from);
 }
 
-/** The usual class and the steps a booked time moves it, for a role and shifter. */
+/**
+ * The usual class and the steps a booked time moves it, for a role and shifter. The usual class
+ * already carries the other shifts (`inputs.shifts`), so only the booker's own time counts as steps.
+ */
 export function bookedSteps(
   inputs: DurationClassInputs,
   duration: DurationClass,
   tunables: EngineTunables,
 ): { usual: DurationClass; steps: number } {
-  const usual = durationClassOf({ role: inputs.role, matchType: inputs.matchType }, { tunables });
+  const usual = durationClassOf(
+    { role: inputs.role, matchType: inputs.matchType, shifts: inputs.shifts },
+    { tunables },
+  );
   return { usual: usual.value, steps: durationStepsBetween(usual.value, duration) };
 }
 
@@ -188,9 +211,84 @@ function bookedBase(
   return booked;
 }
 
+function shiftWords(steps: number): string {
+  return steps > 0 ? 'one class longer' : 'one class shorter';
+}
+
+/**
+ * The net shift of `lines` (MTCH7-03, D-10): their steps added up, then kept within one class
+ * either way ("a slot moves at most one duration class"). One line per thing that moves it.
+ */
+export function netDurationShift(lines: readonly DurationShiftLine[]): Traced<number> {
+  const calc = startCalc('Duration shift', 0, {
+    startLabel: 'No shift',
+    unit: 'count',
+    docRef: DURATION_SHIFT_DOC_REF,
+  });
+  for (const line of lines) {
+    calc.add(`${line.label}: ${shiftWords(line.steps)}`, line.steps);
+  }
+  if (calc.current > 1) {
+    calc.min('At most one class longer', constantOf('One class', 1, MAX_DURATION_SHIFT_REASON));
+  } else if (calc.current < -1) {
+    calc.max('At most one class shorter', constantOf('One class', -1, MAX_DURATION_SHIFT_REASON));
+  }
+  return calc.done();
+}
+
+interface ShiftedInputs {
+  readonly role: SlotRole;
+  readonly base: DurationClass;
+  readonly matchType: Pick<MatchTypeDef, 'name' | 'durationShift'>;
+  /** The other shifts, none of them 0. */
+  readonly others: readonly DurationShiftLine[];
+}
+
+/**
+ * The class once the match type and the other shifts (stipulations) are counted together. Lines
+ * read "Endurance Match: one class longer (Standard → Long)"; the main event still stays long.
+ */
+function chooseWithShifts(
+  decision: Decision<DurationClass>,
+  inputs: ShiftedInputs,
+): Traced<DurationClass> {
+  const { role, base, matchType, others } = inputs;
+  const lines: DurationShiftLine[] = [
+    ...(matchType.durationShift === 0
+      ? []
+      : [{ label: matchType.name, steps: matchType.durationShift }]),
+    ...others,
+  ];
+  const net = netDurationShift(lines);
+  decision.include('Duration shift', net);
+  const steps = net.value;
+  const baseLabel = DURATION_CLASS_LABELS[base];
+  if (steps === 0) {
+    const because = `The shifts cancel out: ${SLOT_ROLE_LABELS[role]} → ${baseLabel}`;
+    decision.note(because);
+    return decision.choose(base, because);
+  }
+  const who = lines.length === 1 && lines[0] !== undefined ? lines[0].label : 'Together';
+  if (role === 'mainEvent' && steps < 0) {
+    decision.rule(`${who} would pull it down a step`, true);
+    decision.rule('Main event stays long', true);
+    return decision.choose('long', 'Main event stays long');
+  }
+  const shifted = classAt(DURATION_CLASSES.indexOf(base) + steps);
+  if (shifted === base) {
+    const edge = steps > 0 ? 'the longest' : 'the shortest';
+    const because = `${who}: ${shiftWords(steps)}, but ${baseLabel} is already ${edge}`;
+    decision.rule(because, false);
+    return decision.choose(base, because);
+  }
+  const because = `${who}: ${shiftWords(steps)} (${baseLabel} → ${DURATION_CLASS_LABELS[shifted]})`;
+  decision.rule(because, true);
+  return decision.choose(shifted, because);
+}
+
 /**
  * The duration class a role implies, or the one the booker set (EVT4-08), moved one step by the
- * match type. The main event is always long (D-10), so booking it shorter and a downward shift are
+ * match type and any other shifts (MTCH7-03's stipulations; at most one class in all). The main event is always long (D-10), so booking it shorter and a downward shift are
  * both ignored. A talking segment (no match type) is never shifted. The shift never goes past short
  * or long.
  */
@@ -225,6 +323,10 @@ export function durationClassOf(
   if (matchType === null) {
     decision.note('Talking segment: no match type to shift it');
     return decision.choose(base, `${roleLabel} → ${DURATION_CLASS_LABELS[base]}`);
+  }
+  const others = (inputs.shifts ?? []).filter((line) => line.steps !== 0);
+  if (others.length > 0) {
+    return chooseWithShifts(decision, { role, base, matchType, others });
   }
   const shift = matchType.durationShift;
   if (shift === 0) {

@@ -18,6 +18,7 @@ import type { GameWorldView } from '../../../model/tables';
 import type { DeepReadonly } from '../../../model/world';
 import type { EngineTunables } from '../../tunables';
 import { durationShifterOf, showTimeOf, timeUnitsOf } from '../../match/showTime';
+import { segmentDurationShifts } from '../../match/options/durationShifts';
 import { durationClassOf, slotRoleOf } from '../../match/slots';
 import {
   registerBookedCardStep,
@@ -79,8 +80,9 @@ export function matchesToLengthen(
       { tunables },
     ).value;
     const matchType = durationShifterOf(read, segment, tunables);
-    const now = durationClassOf({ role, matchType }, { tunables }).value;
-    const next = durationClassOf({ role, matchType, booked: 'long' }, { tunables }).value;
+    const shifts = segmentDurationShifts(read, segment);
+    const now = durationClassOf({ role, matchType, shifts }, { tunables }).value;
+    const next = durationClassOf({ role, matchType, booked: 'long', shifts }, { tunables }).value;
     const cost = timeUnitsOf(next, tunables) - timeUnitsOf(now, tunables);
     if (next === now || cost > spare) {
       continue;
