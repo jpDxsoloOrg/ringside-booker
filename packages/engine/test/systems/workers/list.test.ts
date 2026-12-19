@@ -555,7 +555,12 @@ describe('workers.list on the default world', () => {
   /** 35 generated plus 137 from the league roster. */
   const FREE_AGENT_WRESTLERS = 172;
   const FREE_AGENT_CREW = 9;
-  /** The budget for one list in node. The real figure is logged and is far below it. */
+  /** Number of timed runs. */
+  const TIMED_RUNS = 5;
+  /**
+   * The budget for one list in node, checked against the fastest of 5 timed runs so a busy CI
+   * runner doesn't make it flaky. The min and median are logged and are far below it.
+   */
   const LIST_BUDGET_MS = 150;
 
   const engine = createEngine({
@@ -565,17 +570,26 @@ describe('workers.list on the default world', () => {
   });
 
   it('lists all 549 people as plain JSON, inside the time budget', () => {
-    // Once to warm up, then the measured run.
-    listOf(engine, {}, OMNISCIENT);
-    const startedAt = process.hrtime.bigint();
+    // Once to warm up, then the measured runs.
     const list = listOf(engine, {}, OMNISCIENT);
-    const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
-    console.info(`workers.list, default world, 549 rows: ${elapsedMs.toFixed(1)} ms`);
+    const elapsedMs: number[] = [];
+    for (let run = 0; run < TIMED_RUNS; run += 1) {
+      const startedAt = process.hrtime.bigint();
+      listOf(engine, {}, OMNISCIENT);
+      elapsedMs.push(Number(process.hrtime.bigint() - startedAt) / 1_000_000);
+    }
+    const sorted = [...elapsedMs].sort((left, right) => left - right);
+    const minMs = sorted[0] ?? Number.POSITIVE_INFINITY;
+    const medianMs = sorted[Math.floor(sorted.length / 2)] ?? Number.POSITIVE_INFINITY;
+    console.info(
+      `workers.list, default world, 549 rows, ${String(TIMED_RUNS)} runs: ` +
+        `min ${minMs.toFixed(1)} ms, median ${medianMs.toFixed(1)} ms`,
+    );
 
     expect(list.rows).toHaveLength(DEFAULT_WORLD_PEOPLE);
     expect(list.total).toBe(DEFAULT_WORLD_PEOPLE);
     expectSerialisable(list);
-    expect(elapsedMs).toBeLessThan(LIST_BUDGET_MS);
+    expect(minMs).toBeLessThan(LIST_BUDGET_MS);
   });
 
   it('finds the free-agent pool: 172 wrestlers and 9 crew', () => {

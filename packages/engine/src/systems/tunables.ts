@@ -53,6 +53,7 @@ import { planTunables } from './match/options/planTunables';
 import { noteTunables } from './match/options/noteTunables';
 import { draftTunables } from './draft/tunables';
 import { tradeTunables } from './trades/tunables';
+import { optionTunables } from './match/options/tunables';
 
 export const ALL_TUNABLES = mergeTunables(
   simTunables,
@@ -91,6 +92,7 @@ export const ALL_TUNABLES = mergeTunables(
   noteTunables,
   draftTunables,
   tradeTunables,
+  optionTunables,
 );
 
 /** Every tunable key the engine knows. */

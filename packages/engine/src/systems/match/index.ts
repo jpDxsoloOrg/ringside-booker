@@ -53,11 +53,15 @@ export {
   SLOT_ROLES,
   SLOT_ROLE_LABELS,
   SLOTS_DOC_REF,
+  DURATION_SHIFT_DOC_REF,
+  MAX_DURATION_SHIFT_REASON,
   durationClassOf,
+  netDurationShift,
   slotRoleOf,
   slotWeightOf,
   type DurationClass,
   type DurationClassInputs,
+  type DurationShiftLine,
   type SlotDeps,
   type SlotPosition,
   type SlotRole,
@@ -714,6 +718,12 @@ export {
   type EffectChip,
   type EffectChipLabel,
 } from './options/chips';
+// Duration shift from stipulations (MTCH7-03, D-10). Design: docs/design/match-options.md.
+export {
+  durationShiftsOf,
+  segmentDurationShifts,
+  stipulationDurationShifts,
+} from './options/durationShifts';
 export {
   NO_OPTION_CATALOGS_MESSAGE,
   OPTION_LIMITS,
@@ -722,6 +732,29 @@ export {
   type PlanOption,
   type StipulationOption,
 } from './options/queries';
+// Stipulation formulas and finish rules (MTCH7-03). Design: docs/design/match-options.md.
+export { STIPULATIONS_TUNABLE_CATEGORY, optionTunables } from './options/tunables';
+export { finishRulesOf, type StipulationFinishLimits } from './options/finishRules';
+export {
+  STIPULATION_EFFECT_DOC_REF,
+  isMissingExpectedNotes,
+  stipulationEffect,
+  type StipulationEffectEntry,
+  type StipulationEffectInputs,
+  type StipulationEffectTarget,
+} from './formulas/stipulationEffect';
+export {
+  STYLE_FIT_DOC_REF,
+  styleFit,
+  type StyleFitInputs,
+  type StyleFitWorker,
+} from './formulas/styleFit';
+export {
+  TRAIT_REACTION_DOC_REF,
+  traitReaction,
+  type TraitReactionInputs,
+  type TraitReactionWorker,
+} from './formulas/traitReaction';
 
 // Momentum from a match result and a worker's earlier matches (MTCH3-02). Design:
 // docs/design/match-aftermath.md#momentum-gain and #prior-matches.
