@@ -1,6 +1,7 @@
 // Renewal policies and the simple rival renewal (ECO4-01).
 // Design: docs/design/contracts.md#simple-renewals.
 import { afterEach, describe, expect, it } from 'vitest';
+import { SLOW_TESTS } from '../../support/slow';
 import { addDays, compareDates, diffDays, type GameDate } from '../../../src/core/date';
 import type { EmploymentId, PromotionId } from '../../../src/core/ids';
 import { RngRegistry } from '../../../src/core/rng/registry';
@@ -294,7 +295,7 @@ describe('titlesHeldBy', () => {
 });
 
 describe('rival rosters over three years', () => {
-  it('keep at least half their starting active roster', () => {
+  it.runIf(SLOW_TESTS)('keep at least half their starting active roster', () => {
     resetTestIds();
     const { world, ids } = rosterWorld(60);
     const start = world.meta.currentDate;
