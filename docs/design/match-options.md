@@ -210,6 +210,46 @@ calls `simpleInputsNote(calc, dropped)` (`options/policyLine.ts`), which adds
 inputs)" once per stage trace, so the Why? panel says why a rival's notes did
 nothing. MTCH7 never branches on "is AI".
 
+## Plan requirements
+
+MTCH7-05. `checkRequirement(req, cast, context)` (`systems/match/options/planRequirements.ts`) checks one requirement of a match plan and returns `{ kind, label, met, detail, factor }`. `cast` is the match's **competitors**, each with their side; `context` gives the show's promotion, the draft's date, the show's region, the notes on the match and (for a booked match) the show itself.
+
+The gaps and `history` are measured over pairs on **opposing sides**, so partners never count against each other:
+
+| Kind             | Measured                                                                                                                                                                                                                    | Met when                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `sizeGap`        | the largest height gap and the largest weight gap between opponents                                                                                                                                                         | either asked gap (above 0) is reached    |
+| `pushGap`        | the largest gap in push rank between opponents: main event 4, upper card 3, mid card 2, lower card 1, enhancement 0, from the active employment with the show's promotion                                                   | the gap is at least `minSteps`           |
+| `ageGap`         | the largest gap of `ageInYears(birthDate, date)` between opponents                                                                                                                                                          | the gap is at least `minYears`           |
+| `heavyweights`   | the competitor count and the lightest competitor                                                                                                                                                                            | 2 or more, each at `minWeightKg` or more |
+| `styles`         | competitors whose ring style is in `anyOf`                                                                                                                                                                                  | at least `minCount`                      |
+| `distinctStyles` | different ring styles among the competitors                                                                                                                                                                                 | at least `minCount`                      |
+| `starPower`      | competitors with `regionalPop[show region]` at `minPopularity` or more                                                                                                                                                      | at least `minCount`                      |
+| `history`        | opposing pairs that share an active storyline of the promotion (`storylines.byMember`), hold a `rivals` bond (`relationships.byPair`), or faced each other in a match on the promotion's last `recentShows` completed shows | any pair does                            |
+| `notePresent`    | the notes on the match                                                                                                                                                                                                      | any of `noteKeys` is there               |
+
+A worker with no active employment at the show's promotion (or with push `none`) is left out of the push gap, and the detail says so: "Push gap 0 steps (needs 2); left out, not on the roster: <name>". The recent shows for `history` are picked as in [Plan reuse](#plan-reuse), leaving out the match's own show.
+
+`detail` shows the measured value next to the threshold, for example "Height gap 39 cm (needs 20) or weight gap 82 kg (needs 40)" or "Age gap 9 years (needs 10)". With an empty world (no shows run, no storylines, no bonds) `history` honestly reads "No shared storyline, rivalry or recent meeting between opponents".
+
+**Factor.** 1 when met, the catalog's `missedFactor` when missed. Styles only ever add a bonus (owner rule, 2026-11-12): a met `styles` or `distinctStyles` requirement gives its `metFactor`, and a missed one gives 1 whatever the catalog says. `planFit` multiplies the factors in, with a "Missed: <label>" line for each miss.
+
+**Trace.** Each check is a decision (`startDecision<'met' | 'missed'>`) labelled with the requirement's label, with the measured detail as its rule; `factor` wraps that decision in an input node holding the number, so it replays and the Why? panel can open the decision.
+
+Only public facts are read: height, weight, push, age, ring style, regional popularity, storylines, bonds and past cards. Never `development` or hidden vices.
+
+## Plan reuse
+
+MTCH7-05. A plan wears out when it is used again and again. `countPlanUses(read, { promotionId, planKey, lookbackShows, date, eventInstanceId, segmentId })` (`systems/match/options/planReuse.ts`) returns `{ inRecentShows, onThisCard, total }`:
+
+- **Recent shows.** The promotion's shows (`eventInstances.byPromotion`) that are `completed` and dated on or before the draft's date, newest first with ties broken by id, leaving out the match's own show; the first `lookbackShows` of them. Every match segment on them (`segments.byEventInstance`) with this `planKey` counts once.
+- **This card.** Every other match segment on the match's own show with the same plan. The match itself (`segmentId`) never counts. A lab draft has no show (`eventInstanceId` null), so only recent shows count.
+- **Lookback 0.** The plan never decays: nothing is looked up and every count is 0, same-card repeats included.
+
+Unlike the older design in notes 01 §5.5, repeats on the same card count. Only indexes are read, never a scan of `segments`, so the cost grows with the lookback and the card, not with the save.
+
+`planReuseFactor` (`formulas/planReuse.ts`) turns the total into the factor: 1 for 0 uses, `match.plan.reuseFactor1` for 1, `match.plan.reuseFactor2` for 2 and `match.plan.reuseFactor3Plus` for 3 or more, with the line "Used 1× in recent shows and 1× on this card".
+
 ## Production notes
 
 MTCH7-04. A production note is what the booker asks of the crew and the
