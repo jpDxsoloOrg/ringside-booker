@@ -14,7 +14,7 @@ describe('noteRiskContributions', () => {
   it('puts a major spot on the chosen worker only', () => {
     expect(noteRiskContributions([MAJOR_SPOT], [personId(1)])).toEqual([
       {
-        source: 'Major spot: Major Spot',
+        source: 'Major Spot (spot workers)',
         personIds: [personId(1)],
         injuryMultiplier: 2,
         fatigueMultiplier: 1.6,
