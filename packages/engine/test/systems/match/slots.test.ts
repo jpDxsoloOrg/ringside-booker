@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest';
 import type { TunableOverrides } from '../../../src/core/tunables/overrides';
 import { findTraceNodes } from '../../../src/core/trace';
 import {
+  MAX_DURATION_SHIFT_REASON,
   SLOT_ROLES,
   durationClassOf,
+  durationShiftsOf,
+  netDurationShift,
   slotRoleOf,
   slotWeightOf,
   type SlotRole,
@@ -163,6 +166,134 @@ describe('durationClassOf', () => {
     const result = durationClassOf({ role: 'preShow', matchType: null }, DEPS);
     expect(result.value).toBe('short');
     expect(findTraceNodes(result.trace, 'branch')).toEqual([]);
+  });
+});
+
+// Duration shift from stipulations (MTCH7-03). Design: docs/design/match-options.md#duration-shift
+describe('durationClassOf with stipulation shifts', () => {
+  const ENDURANCE = { name: 'Endurance Match', durationShift: 1 } as const;
+  const BEST_OF_THREE = { name: 'Best of Three Falls', durationShift: 1 } as const;
+  const QUICKFIRE = { name: 'Quickfire', durationShift: -1 } as const;
+  const HARDCORE = { name: 'Hardcore Rules', durationShift: 0 } as const;
+
+  it('turns a Standard midcard into Long with an endurance stipulation', () => {
+    const result = durationClassOf(
+      { role: 'midcard', matchType: SINGLES, shifts: durationShiftsOf([ENDURANCE]) },
+      DEPS,
+    );
+    expect(result.value).toBe('long');
+    expect(expectTraceContains(result, { kind: 'decision' }).reason).toBe(
+      'Endurance Match: one class longer (Standard → Long)',
+    );
+    expectTraceContains(result, { kind: 'branch', label: /Endurance Match: one class longer/ });
+    expectSerialisable(result);
+  });
+
+  it('turns a Standard midcard into Short with quickfire', () => {
+    const result = durationClassOf(
+      { role: 'midcard', matchType: SINGLES, shifts: durationShiftsOf([QUICKFIRE]) },
+      DEPS,
+    );
+    expect(result.value).toBe('short');
+    expect(expectTraceContains(result, { kind: 'decision' }).reason).toBe(
+      'Quickfire: one class shorter (Standard → Short)',
+    );
+  });
+
+  it('keeps a quickfire main event Long', () => {
+    const result = durationClassOf(
+      { role: 'mainEvent', matchType: SINGLES, shifts: durationShiftsOf([QUICKFIRE]) },
+      DEPS,
+    );
+    expect(result.value).toBe('long');
+    expect(expectTraceContains(result, { kind: 'decision' }).reason).toBe('Main event stays long');
+    expectTraceContains(result, { kind: 'branch', label: 'Main event stays long' });
+    expectSerialisable(result);
+  });
+
+  it('moves a slot only one class for two +1 shifts', () => {
+    const shifts = durationShiftsOf([ENDURANCE, BEST_OF_THREE]);
+    const result = durationClassOf({ role: 'preShow', matchType: SINGLES, shifts }, DEPS);
+    expect(result.value).toBe('standard');
+    expect(expectTraceContains(result, { kind: 'decision' }).reason).toBe(
+      'Together: one class longer (Short → Standard)',
+    );
+    const net = netDurationShift(shifts);
+    expect(net.value).toBe(1);
+    expect(expectTraceContains(net, { kind: 'constant' }).reason).toBe(MAX_DURATION_SHIFT_REASON);
+    expectTraceReplays(net);
+  });
+
+  it('counts the match type alongside the stipulations, still at most one class', () => {
+    const together = durationClassOf(
+      { role: 'preShow', matchType: BATTLE_ROYAL, shifts: durationShiftsOf([ENDURANCE]) },
+      DEPS,
+    );
+    expect(together.value).toBe('standard');
+    const cancel = durationClassOf(
+      { role: 'midcard', matchType: BATTLE_ROYAL, shifts: durationShiftsOf([QUICKFIRE]) },
+      DEPS,
+    );
+    expect(cancel.value).toBe('standard');
+    expect(expectTraceContains(cancel, { kind: 'decision' }).reason).toBe(
+      'The shifts cancel out: Midcard → Standard',
+    );
+    const net = netDurationShift([
+      { label: 'Sprint', steps: -1 },
+      ...durationShiftsOf([QUICKFIRE]),
+    ]);
+    expect(net.value).toBe(-1);
+    expectTraceReplays(net);
+  });
+
+  it('shifts on top of the booked time, never past Long', () => {
+    const result = durationClassOf(
+      {
+        role: 'midcard',
+        matchType: SINGLES,
+        booked: 'long',
+        shifts: durationShiftsOf([ENDURANCE]),
+      },
+      DEPS,
+    );
+    expect(result.value).toBe('long');
+    expect(expectTraceContains(result, { kind: 'decision' }).reason).toBe(
+      'Endurance Match: one class longer, but Long is already the longest',
+    );
+  });
+
+  it('ignores shifts on a talking segment', () => {
+    const result = durationClassOf(
+      { role: 'midcard', matchType: null, shifts: durationShiftsOf([ENDURANCE]) },
+      DEPS,
+    );
+    expect(result.value).toBe('standard');
+  });
+
+  it('gives existing callers identical results without shifts', () => {
+    const matchTypes = [null, SINGLES, SPRINT, BATTLE_ROYAL];
+    const booked = [undefined, null, 'short', 'standard', 'long'] as const;
+    for (const role of SLOT_ROLES) {
+      for (const matchType of matchTypes) {
+        for (const time of booked) {
+          const inputs =
+            time === undefined ? { role, matchType } : { role, matchType, booked: time };
+          const before = durationClassOf(inputs, DEPS);
+          for (const shifts of [undefined, [], durationShiftsOf([HARDCORE])]) {
+            expect(durationClassOf({ ...inputs, shifts }, DEPS)).toEqual(before);
+          }
+        }
+      }
+    }
+  });
+
+  it('labels each stipulation by name with its catalog shift', () => {
+    expect(durationShiftsOf([ENDURANCE, HARDCORE, QUICKFIRE])).toEqual([
+      { label: 'Endurance Match', steps: 1 },
+      { label: 'Hardcore Rules', steps: 0 },
+      { label: 'Quickfire', steps: -1 },
+    ]);
+    expect(durationShiftsOf([])).toEqual([]);
   });
 });
 

@@ -34,6 +34,7 @@ import type { EventInstance, EventInstanceStatus } from '../../model/entities/ev
 import type { ParticipantRole } from '../../model/entities/participant';
 import { settingOf, type Segment, type SegmentKind } from '../../model/entities/segment';
 import { settingDurationShifter } from '../match/angles/settings';
+import { segmentDurationShifts } from '../match/options/durationShifts';
 import { showTimeOf, timeUnitsOf } from '../match/showTime';
 import { talkLineOf, talkRoleWithFallback } from '../match/angles/talkLine';
 import type { AngleSetting, TalkRole } from '../../model/entities/angle-setting';
@@ -503,7 +504,13 @@ function slotViewOf(
       ? settingDurationShifter(settingOf(segment), deps.tunables)
       : matchType;
   const duration = durationClassOf(
-    { role: role.value, matchType: shifter, booked: segment?.bookedTime ?? null },
+    {
+      role: role.value,
+      matchType: shifter,
+      booked: segment?.bookedTime ?? null,
+      // MTCH7-03: an endurance or quickfire stipulation moves the class too.
+      shifts: segmentDurationShifts(read, segment),
+    },
     slotDeps,
   );
   const weight = slotWeightOf({ role: role.value }, slotDeps);

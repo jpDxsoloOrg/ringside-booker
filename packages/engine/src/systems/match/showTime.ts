@@ -22,6 +22,7 @@ import type { DeepReadonly } from '../../model/world';
 import type { EngineTunables, NumberTunableKey } from '../tunables';
 import { settingDurationShifter } from './angles/settings';
 import { EVENT_IMPORTANCE_LABELS } from './formulas/crowdExpectation';
+import { segmentDurationShifts } from './options/durationShifts';
 import {
   DURATION_CLASS_LABELS,
   SLOT_ROLE_LABELS,
@@ -57,7 +58,10 @@ export function timeUnitsOf(durationClass: DurationClass, tunables: EngineTunabl
 /** A stored segment's role and duration class where it sits now. */
 export interface SegmentDuration {
   readonly role: Traced<SlotRole>;
-  /** The class it runs at: the booked time (if any), moved by its match type or setting. */
+  /**
+   * The class it runs at: the booked time (if any), moved by its match type or setting and its
+   * stipulations (MTCH7-03).
+   */
   readonly duration: Traced<DurationClass>;
   /** The class it would run at with the role's usual time (no booked time). */
   readonly usual: DurationClass;
@@ -99,6 +103,8 @@ export function segmentDurationOf(
     role: role.value,
     matchType: durationShifterOf(read, segment, tunables),
     booked: segment.bookedTime ?? null,
+    // MTCH7-03: stipulation shifts count against the show's time, but not as booked steps.
+    shifts: segmentDurationShifts(read, segment),
   };
   const duration = durationClassOf(inputs, deps);
   return { role, duration, ...bookedSteps(inputs, duration.value, tunables) };
